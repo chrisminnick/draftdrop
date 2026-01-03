@@ -1,5 +1,74 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getAllWords, COMMON_WORDS } from './wordPacks';
+import nlp from 'compromise';
+
+// Simple stemming fallback for common suffixes
+function simpleStem(word: string): string {
+  const lower = word.toLowerCase();
+
+  // Remove common suffixes, ensuring the stem is at least 3 chars
+  const patterns = [
+    { regex: /ing$/, minLen: 6 }, // running -> run (need 6+ chars: r-u-n-n-i-n-g)
+    { regex: /ed$/, minLen: 5 }, // walked -> walk (need 5+ chars: w-a-l-k-e-d)
+    { regex: /s$/, minLen: 4 }, // runs -> run (need 4+ chars: r-u-n-s)
+    { regex: /es$/, minLen: 5 }, // goes -> go (need 5+ chars: g-o-e-s)
+    { regex: /ies$/, minLen: 6 }, // cries -> cry (need 6+ chars: c-r-i-e-s)
+    { regex: /ly$/, minLen: 5 }, // quickly -> quick
+    { regex: /er$/, minLen: 5 }, // faster -> fast
+    { regex: /est$/, minLen: 6 }, // fastest -> fast
+  ];
+
+  for (const { regex, minLen } of patterns) {
+    if (regex.test(lower) && lower.length >= minLen) {
+      const stem = lower.replace(regex, '');
+      // Special case for -ies -> -y
+      if (regex.source === 'ies$') {
+        return stem + 'y';
+      }
+      // Ensure stem is at least 3 chars
+      if (stem.length >= 3) {
+        return stem;
+      }
+    }
+  }
+
+  return lower;
+}
+
+// Check if two words match (exact, stem, or related form)
+function wordsMatch(word1: string, word2: string): boolean {
+  const w1 = word1.toLowerCase();
+  const w2 = word2.toLowerCase();
+
+  // Exact match
+  if (w1 === w2) return true;
+
+  // Try compromise stemming
+  const w1Doc = nlp(w1);
+  const w2Doc = nlp(w2);
+
+  const w1Stem =
+    w1Doc.verbs().toInfinitive().text() || w1Doc.nouns().toSingular().text();
+  const w2Stem =
+    w2Doc.verbs().toInfinitive().text() || w2Doc.nouns().toSingular().text();
+
+  if (w1Stem && w2Stem && w1Stem === w2Stem) return true;
+  if (w1Stem && w1Stem === w2) return true;
+  if (w2Stem && w2Stem === w1) return true;
+
+  // Fallback to simple stemming
+  const w1Simple = simpleStem(w1);
+  const w2Simple = simpleStem(w2);
+
+  if (w1Simple === w2Simple) return true;
+  if (w1Simple === w2 || w2Simple === w1) return true;
+
+  // Check if stems are close (for cases like "conjure" vs "conjur")
+  if (w1Simple.startsWith(w2Simple) && w2Simple.length >= 3) return true;
+  if (w2Simple.startsWith(w1Simple) && w1Simple.length >= 3) return true;
+
+  return false;
+}
 
 type Word = {
   id: string;
@@ -40,9 +109,9 @@ export function FallingWords({
   const intervalRef = useRef<NodeJS.Timeout>();
 
   const spawnWord = (forceSpecial = false): Word => {
-    // 10% chance of spawning special word, or forced
+    // 20% chance of spawning special word, or forced
     const isSpecial =
-      forceSpecial || (SPECIAL_WORDS.length > 0 && Math.random() < 0.1);
+      forceSpecial || (SPECIAL_WORDS.length > 0 && Math.random() < 0.2);
     const wordList = isSpecial ? SPECIAL_WORDS : WORDS;
 
     return {
@@ -140,61 +209,80 @@ export function FallingWords({
         return;
       }
 
-      // Space bar adds space to last captured word
-      if (e.key === ' ') {
+      // Space bar or punctuation completes the current word
+      if (e.key === ' ' || (e.key.length === 1 && /[.,!?;:'"-]/.test(e.key))) {
         e.preventDefault();
-        setCaptured((prev) => {
-          if (prev.length === 0) return prev;
-          const lastWord = prev[prev.length - 1] || '';
-          const updated = [...prev];
-          updated[updated.length - 1] = lastWord + ' ';
-          return updated;
-        });
-        return;
-      }
 
-      // Allow punctuation at any time
-      if (e.key.length === 1 && /[.,!?;:'"-]/.test(e.key)) {
-        e.preventDefault();
-        setCaptured((prev) => {
-          if (prev.length === 0) return [e.key]; // Start with punctuation if no words yet
-          const lastWord = prev[prev.length - 1] || '';
-          const updated = [...prev];
-          // For quotes, add them without trailing space to allow continuing
-          if (e.key === '"' || e.key === "'") {
-            updated[updated.length - 1] = lastWord.trimEnd() + e.key;
-          } else {
-            // For other punctuation, remove trailing space, add punctuation, then add space after
-            updated[updated.length - 1] = lastWord.trimEnd() + e.key + ' ';
+        // If we have current input, try to match it to a falling word
+        if (currentInput.length > 0) {
+          // Find exact match or stem match
+          const matchedWord = words.find((w) =>
+            wordsMatch(w.text, currentInput)
+          );
+
+          if (matchedWord) {
+            // Matched! Capture the user's typed version
+            if (e.key === ' ') {
+              setCaptured((prev) => [...prev, currentInput + ' ']);
+            } else if (e.key === '"' || e.key === "'") {
+              setCaptured((prev) => [...prev, currentInput + e.key]);
+            } else {
+              setCaptured((prev) => [...prev, currentInput + e.key + ' ']);
+            }
+            setWords((prev) => prev.filter((w) => w.id !== matchedWord.id));
+            setCurrentInput('');
+            return;
           }
-          return updated;
-        });
+        }
+
+        // No match or no current input - just add the space/punctuation to last captured word
+        if (e.key === ' ') {
+          setCaptured((prev) => {
+            if (prev.length === 0) return prev;
+            const lastWord = prev[prev.length - 1] || '';
+            const updated = [...prev];
+            updated[updated.length - 1] = lastWord + ' ';
+            return updated;
+          });
+          setCurrentInput('');
+        } else {
+          // Punctuation
+          setCaptured((prev) => {
+            if (prev.length === 0) return [e.key]; // Start with punctuation if no words yet
+            const lastWord = prev[prev.length - 1] || '';
+            const updated = [...prev];
+            if (e.key === '"' || e.key === "'") {
+              updated[updated.length - 1] = lastWord.trimEnd() + e.key;
+            } else {
+              updated[updated.length - 1] = lastWord.trimEnd() + e.key + ' ';
+            }
+            return updated;
+          });
+          setCurrentInput('');
+        }
         return;
       }
 
       if (e.key.length === 1 && /[a-z]/i.test(e.key)) {
         e.preventDefault();
-        const char = e.key; // Preserve original case
+        const char = e.key;
         const newInput = currentInput + char;
 
-        // Find words that match the current input (case-insensitive)
-        const matchingWords = words.filter((w) =>
-          w.text.toLowerCase().startsWith(newInput.toLowerCase())
-        );
+        // Find words that match either by prefix or by stem
+        const matchingWords = words.filter((w) => {
+          const wordLower = w.text.toLowerCase();
+
+          // Direct prefix match
+          if (wordLower.startsWith(newInput.toLowerCase())) {
+            return true;
+          }
+
+          // Stem-based match
+          return wordsMatch(w.text, newInput);
+        });
 
         if (matchingWords.length > 0) {
           setCurrentInput(newInput);
-
-          // Check if we completed any word exactly (case-insensitive)
-          const completedWord = matchingWords.find(
-            (w) => w.text.toLowerCase() === newInput.toLowerCase()
-          );
-          if (completedWord) {
-            // Word completed! Use the user's capitalization and add space
-            setCaptured((prev) => [...prev, newInput + ' ']);
-            setWords((prev) => prev.filter((w) => w.id !== completedWord.id));
-            setCurrentInput('');
-          }
         } else {
           // No matching words, reset input
           setCurrentInput('');
@@ -316,8 +404,7 @@ export function FallingWords({
         {/* Falling Words */}
         {words.map((word) => {
           const isMatching =
-            currentInput.length > 0 &&
-            word.text.toLowerCase().startsWith(currentInput.toLowerCase());
+            currentInput.length > 0 && wordsMatch(word.text, currentInput);
           const age = Date.now() - word.startTime;
           const progress = Math.min(age / word.duration, 1);
 
@@ -359,9 +446,9 @@ export function FallingWords({
               {isMatching ? (
                 <>
                   <span style={{ color: '#10b981', fontWeight: 700 }}>
-                    {word.text.slice(0, currentInput.length)}
+                    {currentInput}
                   </span>
-                  <span>{word.text.slice(currentInput.length)}</span>
+                  <span style={{ opacity: 0.5 }}> ({word.text})</span>
                 </>
               ) : (
                 word.text
@@ -384,7 +471,7 @@ export function FallingWords({
             }}
           >
             <div style={{ fontSize: 24, marginBottom: 12 }}>
-              Type falling words to capture them
+              Type falling words, then press SPACE or punctuation to capture
             </div>
             <div style={{ fontSize: 16 }}>
               Or click words to add them instantly
