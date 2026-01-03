@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getAllWords } from './wordPacks';
 
 type Word = {
   id: string;
@@ -8,61 +9,14 @@ type Word = {
   duration: number;
 };
 
-const WORDS = [
-  'shadow',
-  'light',
-  'rain',
-  'night',
-  'street',
-  'door',
-  'window',
-  'silence',
-  'breath',
-  'whisper',
-  'steel',
-  'glass',
-  'smoke',
-  'mirror',
-  'echo',
-  'flame',
-  'dust',
-  'dream',
-  'blood',
-  'stone',
-  'water',
-  'wind',
-  'fire',
-  'earth',
-  'dark',
-  'bright',
-  'cold',
-  'warm',
-  'soft',
-  'hard',
-  'fast',
-  'slow',
-  'fear',
-  'hope',
-  'love',
-  'hate',
-  'pain',
-  'joy',
-  'calm',
-  'rage',
-  'walk',
-  'run',
-  'fall',
-  'rise',
-  'hide',
-  'seek',
-  'give',
-  'take',
-];
+const WORDS = getAllWords();
 
 export function FallingWords({
   onAddText,
+  onGameEnd,
 }: {
   onAddText: (text: string) => void;
+  onGameEnd?: () => void;
 }) {
   const [words, setWords] = useState<Word[]>([]);
   const [playing, setPlaying] = useState(false);
@@ -143,26 +97,70 @@ export function FallingWords({
         return;
       }
 
+      // Enter commits words to manuscript and starts new paragraph
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (captured.length > 0) {
+          const text = captured.join('');
+          onAddText(text);
+          setCaptured([]);
+        }
+        return;
+      }
+
       if (e.key === 'Backspace') {
+        e.preventDefault();
         setCurrentInput((prev) => prev.slice(0, -1));
         return;
       }
 
+      // Space bar adds space to last captured word
+      if (e.key === ' ') {
+        e.preventDefault();
+        setCaptured((prev) => {
+          if (prev.length === 0) return prev;
+          const lastWord = prev[prev.length - 1] || '';
+          const updated = [...prev];
+          updated[updated.length - 1] = lastWord + ' ';
+          return updated;
+        });
+        return;
+      }
+
+      // Allow punctuation at any time
+      if (e.key.length === 1 && /[.,!?;:'"-]/.test(e.key)) {
+        e.preventDefault();
+        setCaptured((prev) => {
+          if (prev.length === 0) return prev;
+          const lastWord = prev[prev.length - 1] || '';
+          const updated = [...prev];
+          // Remove trailing space, add punctuation, then add space after
+          updated[updated.length - 1] = lastWord.trimEnd() + e.key + ' ';
+          return updated;
+        });
+        return;
+      }
+
       if (e.key.length === 1 && /[a-z]/i.test(e.key)) {
-        const char = e.key.toLowerCase();
+        e.preventDefault();
+        const char = e.key; // Preserve original case
         const newInput = currentInput + char;
 
-        // Find words that match the current input
-        const matchingWords = words.filter((w) => w.text.startsWith(newInput));
+        // Find words that match the current input (case-insensitive)
+        const matchingWords = words.filter((w) =>
+          w.text.toLowerCase().startsWith(newInput.toLowerCase())
+        );
 
         if (matchingWords.length > 0) {
           setCurrentInput(newInput);
 
-          // Check if we completed any word exactly
-          const completedWord = matchingWords.find((w) => w.text === newInput);
+          // Check if we completed any word exactly (case-insensitive)
+          const completedWord = matchingWords.find(
+            (w) => w.text.toLowerCase() === newInput.toLowerCase()
+          );
           if (completedWord) {
-            // Word completed!
-            setCaptured((prev) => [...prev, completedWord.text]);
+            // Word completed! Use the user's capitalization and add space
+            setCaptured((prev) => [...prev, newInput + ' ']);
             setWords((prev) => prev.filter((w) => w.id !== completedWord.id));
             setCurrentInput('');
           }
@@ -178,7 +176,7 @@ export function FallingWords({
   }, [playing, words, currentInput]);
 
   const handleWordClick = (word: Word) => {
-    setCaptured((prev) => [...prev, word.text]);
+    setCaptured((prev) => [...prev, word.text + ' ']);
     setWords((prev) => prev.filter((w) => w.id !== word.id));
     setCurrentInput('');
   };
@@ -186,10 +184,11 @@ export function FallingWords({
   const handleEnd = () => {
     setPlaying(false);
     if (captured.length > 0) {
-      const text = captured.join(' ');
+      const text = captured.join('');
       onAddText(text);
       setCaptured([]);
     }
+    onGameEnd?.();
   };
 
   const handleStart = () => {
@@ -286,8 +285,8 @@ export function FallingWords({
         {/* Falling Words */}
         {words.map((word) => {
           const isMatching =
-            currentInput.length > 0 && word.text.startsWith(currentInput);
-          const isExactMatch = currentInput === word.text;
+            currentInput.length > 0 &&
+            word.text.toLowerCase().startsWith(currentInput.toLowerCase());
           const age = Date.now() - word.startTime;
           const progress = Math.min(age / word.duration, 1);
 
@@ -348,7 +347,9 @@ export function FallingWords({
             <div style={{ fontSize: 16 }}>
               Or click words to add them instantly
             </div>
-            <div style={{ fontSize: 14, marginTop: 20 }}>Press ESC to stop</div>
+            <div style={{ fontSize: 14, marginTop: 20 }}>
+              Press ENTER to commit paragraph • Press ESC to stop
+            </div>
           </div>
         )}
       </div>
@@ -369,7 +370,7 @@ export function FallingWords({
             Captured words:
           </div>
           <div style={{ fontSize: 16, lineHeight: 1.6, color: '#10b981' }}>
-            {captured.join(' ')}
+            {captured.join('')}
           </div>
         </div>
       )}

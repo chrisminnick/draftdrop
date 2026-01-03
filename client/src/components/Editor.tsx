@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -7,6 +7,13 @@ type EditorProps = {
   content: string;
   onChange: (content: string) => void;
 };
+
+// Convert plain text with \n\n separators to HTML paragraphs
+function textToHtml(text: string): string {
+  if (!text) return '';
+  const paragraphs = text.split('\n\n').filter(Boolean);
+  return paragraphs.map(p => `<p>${p}</p>`).join('');
+}
 
 export function Editor({ content, onChange }: EditorProps) {
   const editor = useEditor({
@@ -17,7 +24,7 @@ export function Editor({ content, onChange }: EditorProps) {
           'Start writing your novel here...\n\nOr play Falling Words to generate content!',
       }),
     ],
-    content,
+    content: textToHtml(content),
     onUpdate: ({ editor }) => {
       onChange(editor.getText());
     },
@@ -36,6 +43,13 @@ export function Editor({ content, onChange }: EditorProps) {
       },
     },
   });
+
+  // Update editor content when prop changes
+  useEffect(() => {
+    if (editor && content !== editor.getText()) {
+      editor.commands.setContent(textToHtml(content));
+    }
+  }, [content, editor]);
 
   if (!editor) {
     return null;

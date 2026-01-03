@@ -67,8 +67,8 @@ export default function App() {
           <FallingWords
             onAddText={(text) => {
               setContent(content + '\n\n' + text);
-              setView('write');
             }}
+            onGameEnd={() => setView('write')}
           />
         ) : (
           <Editor content={content} onChange={setContent} />
