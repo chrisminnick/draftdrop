@@ -1,0 +1,243 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAppStore } from '../store';
+import { Editor } from '../components/Editor';
+import { Inbox } from '../components/Inbox';
+import { type Scene } from '../db';
+
+export function WritePage() {
+  const { projectId } = useParams<{ projectId: string }>();
+  const navigate = useNavigate();
+  const { loadProjectData, scenes, cards, updateSceneText, createScene } =
+    useAppStore();
+  const [loading, setLoading] = useState(true);
+  const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
+  const [showInbox, setShowInbox] = useState(false);
+
+  useEffect(() => {
+    if (projectId) {
+      loadProjectData(projectId).then(() => {
+        setLoading(false);
+      });
+    }
+  }, [projectId, loadProjectData]);
+
+  useEffect(() => {
+    if (scenes.length > 0 && !activeSceneId) {
+      setActiveSceneId(scenes[0].id);
+    }
+  }, [scenes, activeSceneId]);
+
+  const handleCreateScene = async () => {
+    if (projectId) {
+      await createScene(projectId);
+    }
+  };
+
+  const activeScene = scenes.find((s) => s.id === activeSceneId);
+  const unusedCards = cards.filter(
+    (c) => c.status === 'inbox' || c.status === 'pinned'
+  );
+
+  if (loading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100vh',
+          background: '#1a1a1a',
+          color: '#fff',
+        }}
+      >
+        Loading...
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        background: '#1a1a1a',
+      }}
+    >
+      {/* Header */}
+      <header
+        style={{
+          padding: '16px 24px',
+          borderBottom: '1px solid #333',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: '#3b82f6',
+              fontSize: 14,
+              cursor: 'pointer',
+              padding: 0,
+            }}
+          >
+            ← Projects
+          </button>
+          <h1
+            style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#fff' }}
+          >
+            Write
+          </h1>
+        </div>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button
+            onClick={() => setShowInbox(!showInbox)}
+            style={{
+              padding: '8px 20px',
+              background: showInbox ? '#3b82f6' : '#333',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: 14,
+              position: 'relative',
+            }}
+          >
+            📥 Inbox
+            {unusedCards.length > 0 && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -6,
+                  background: '#ef4444',
+                  color: '#fff',
+                  borderRadius: 12,
+                  padding: '2px 6px',
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              >
+                {unusedCards.length}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => navigate(`/project/${projectId}/play`)}
+            style={{
+              padding: '8px 20px',
+              background: '#333',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
+            🎮 Play
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        {/* Scene List */}
+        <div
+          style={{
+            width: 240,
+            background: '#0a0a0a',
+            borderRight: '1px solid #333',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div style={{ padding: '16px 12px', borderBottom: '1px solid #333' }}>
+            <button
+              onClick={handleCreateScene}
+              style={{
+                width: '100%',
+                padding: '10px',
+                background: '#3b82f6',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 8,
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+            >
+              + New Scene
+            </button>
+          </div>
+          <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+            {scenes.map((scene, index) => (
+              <button
+                key={scene.id}
+                onClick={() => setActiveSceneId(scene.id)}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  marginBottom: 4,
+                  background:
+                    activeSceneId === scene.id ? '#1a1a1a' : 'transparent',
+                  border:
+                    activeSceneId === scene.id
+                      ? '2px solid #3b82f6'
+                      : '2px solid transparent',
+                  borderRadius: 8,
+                  color: '#fff',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                }}
+              >
+                <div style={{ fontWeight: 600 }}>
+                  {scene.title || `Scene ${index + 1}`}
+                </div>
+                <div style={{ fontSize: 12, opacity: 0.5, marginTop: 4 }}>
+                  {scene.text.split(/\s+/).filter(Boolean).length} words
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Editor */}
+        <div style={{ flex: 1, position: 'relative' }}>
+          {activeScene ? (
+            <Editor
+              key={activeScene.id}
+              content={activeScene.text}
+              onChange={(text) => updateSceneText(activeScene.id, text)}
+            />
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '100%',
+                color: '#666',
+              }}
+            >
+              Create a scene to start writing
+            </div>
+          )}
+        </div>
+
+        {/* Inbox */}
+        {showInbox && activeScene && (
+          <Inbox sceneId={activeScene.id} onClose={() => setShowInbox(false)} />
+        )}
+      </div>
+    </div>
+  );
+}
