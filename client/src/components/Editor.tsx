@@ -12,7 +12,7 @@ type EditorProps = {
 function textToHtml(text: string): string {
   if (!text) return '';
   const paragraphs = text.split('\n\n').filter(Boolean);
-  return paragraphs.map(p => `<p>${p}</p>`).join('');
+  return paragraphs.map((p) => `<p>${p}</p>`).join('');
 }
 
 export function Editor({ content, onChange }: EditorProps) {
