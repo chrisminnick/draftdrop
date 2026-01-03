@@ -1,0 +1,16 @@
+{
+  "name": "noveltoy",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev --workspace server\" \"npm:dev --workspace client\"",
+    "lint": "npm -ws lint"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

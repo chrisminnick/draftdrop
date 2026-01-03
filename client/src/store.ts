@@ -1,0 +1,171 @@
+import { create } from 'zustand';
+import { db, type Project, type Scene, type Card } from './db';
+import { id } from './utils/id';
+
+type State = {
+  activeProjectId: string | null;
+  projects: Project[];
+  scenes: Scene[];
+  cards: Card[];
+
+  setActiveProjectId: (id: string | null) => void;
+
+  loadProjectData: (projectId: string) => Promise<void>;
+  createCard: (card: Card) => Promise<void>;
+  updateSceneText: (sceneId: string, text: string) => Promise<void>;
+  createScene: (projectId: string, title?: string) => Promise<void>;
+
+  // Card management
+  toggleCardPin: (cardId: string) => Promise<void>;
+  markCardUsed: (cardId: string) => Promise<void>;
+  updateCardTags: (cardId: string, tags: Card['tags']) => Promise<void>;
+  insertCardIntoScene: (
+    sceneId: string,
+    cardId: string,
+    cursorPos?: number
+  ) => Promise<void>;
+  appendCardToScene: (sceneId: string, cardId: string) => Promise<void>;
+};
+
+export const useAppStore = create<State>((set, get) => ({
+  activeProjectId: null,
+  projects: [],
+  scenes: [],
+  cards: [],
+
+  setActiveProjectId: (id) => set({ activeProjectId: id }),
+
+  loadProjectData: async (projectId) => {
+    const [projects, scenes, cards] = await Promise.all([
+      db.projects.toArray(),
+      db.scenes.where('projectId').equals(projectId).toArray(),
+      db.cards.where('projectId').equals(projectId).sortBy('createdAt'),
+    ]);
+    set({
+      activeProjectId: projectId,
+      projects,
+      scenes: scenes.sort((a, b) => a.createdAt - b.createdAt),
+      cards: cards.sort((a, b) => b.createdAt - a.createdAt),
+    });
+  },
+
+  createCard: async (card) => {
+    await db.cards.put(card);
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+
+  updateSceneText: async (sceneId, text) => {
+    const scene = await db.scenes.get(sceneId);
+    if (!scene) return;
+    await db.scenes.put({ ...scene, text, updatedAt: Date.now() });
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+
+  createScene: async (projectId, title) => {
+    const sceneId = id('scene-');
+    const now = Date.now();
+    const existingScenes = await db.scenes
+      .where('projectId')
+      .equals(projectId)
+      .toArray();
+    const sceneNumber = existingScenes.length + 1;
+
+    await db.scenes.put({
+      id: sceneId,
+      projectId,
+      title: title || `Scene ${sceneNumber}`,
+      text: '',
+      tags: { characters: [], locations: [], tones: [] },
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const project = await db.projects.get(projectId);
+    if (project) {
+      await db.projects.put({
+        ...project,
+        sceneOrder: [...project.sceneOrder, sceneId],
+        updatedAt: now,
+      });
+    }
+
+    await get().loadProjectData(projectId);
+  },
+
+  toggleCardPin: async (cardId) => {
+    const card = await db.cards.get(cardId);
+    if (!card) return;
+    const newStatus = card.status === 'pinned' ? 'inbox' : 'pinned';
+    await db.cards.put({ ...card, status: newStatus });
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+
+  markCardUsed: async (cardId) => {
+    const card = await db.cards.get(cardId);
+    if (!card) return;
+    await db.cards.put({ ...card, status: 'used' });
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+
+  updateCardTags: async (cardId, tags) => {
+    const card = await db.cards.get(cardId);
+    if (!card) return;
+    await db.cards.put({ ...card, tags });
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+
+  insertCardIntoScene: async (sceneId, cardId, cursorPos) => {
+    const [scene, card] = await Promise.all([
+      db.scenes.get(sceneId),
+      db.cards.get(cardId),
+    ]);
+    if (!scene || !card) return;
+
+    const content =
+      card.type === 'stream' && card.contentMeta?.stitched
+        ? card.contentMeta.stitched
+        : card.content;
+
+    let newText: string;
+    if (typeof cursorPos === 'number') {
+      // Insert at cursor position
+      const before = scene.text.slice(0, cursorPos);
+      const after = scene.text.slice(cursorPos);
+      newText = before + '\n\n' + content + '\n\n' + after;
+    } else {
+      // Append if no cursor position
+      newText = scene.text + (scene.text ? '\n\n' : '') + content;
+    }
+
+    await db.scenes.put({ ...scene, text: newText, updatedAt: Date.now() });
+    await db.cards.put({ ...card, status: 'used' });
+
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+
+  appendCardToScene: async (sceneId, cardId) => {
+    const [scene, card] = await Promise.all([
+      db.scenes.get(sceneId),
+      db.cards.get(cardId),
+    ]);
+    if (!scene || !card) return;
+
+    const content =
+      card.type === 'stream' && card.contentMeta?.stitched
+        ? card.contentMeta.stitched
+        : card.content;
+
+    const newText = scene.text + (scene.text ? '\n\n' : '') + content;
+    await db.scenes.put({ ...scene, text: newText, updatedAt: Date.now() });
+    await db.cards.put({ ...card, status: 'used' });
+
+    const { activeProjectId } = get();
+    if (activeProjectId) await get().loadProjectData(activeProjectId);
+  },
+}));
