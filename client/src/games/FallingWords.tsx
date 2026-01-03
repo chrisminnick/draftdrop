@@ -379,7 +379,8 @@ export function FallingWords({
               left: '50%',
               transform: 'translate(-50%, -50%)',
               textAlign: 'center',
-              opacity: 0.6,
+              opacity: 0.9,
+              color: '#fff',
             }}
           >
             <div style={{ fontSize: 24, marginBottom: 12 }}>

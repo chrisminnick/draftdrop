@@ -226,7 +226,7 @@ export function WritePage() {
                   <div style={{ fontWeight: 600 }}>
                     {scene.title || `Scene ${index + 1}`}
                   </div>
-                  <div style={{ fontSize: 12, opacity: 0.5, marginTop: 4 }}>
+                  <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>
                     {scene.text.split(/\s+/).filter(Boolean).length} words
                   </div>
                 </button>

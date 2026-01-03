@@ -107,7 +107,14 @@ export function Editor({ content, onChange }: EditorProps) {
         >
           I
         </button>
-        <div style={{ marginLeft: 'auto', fontSize: 13, opacity: 0.6 }}>
+        <div
+          style={{
+            marginLeft: 'auto',
+            fontSize: 13,
+            opacity: 0.9,
+            color: '#fff',
+          }}
+        >
           {wordCount} words
         </div>
       </div>
