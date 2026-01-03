@@ -6,13 +6,25 @@ import nlp from 'compromise';
 function simpleStem(word: string): string {
   const lower = word.toLowerCase();
 
+  // Handle double consonants before -ing, -ed (running -> run, stopped -> stop)
+  if (lower.length >= 6 && /([bcdfghjklmnpqrstvwxyz])\1(ing|ed)$/.test(lower)) {
+    return lower.replace(/([bcdfghjklmnpqrstvwxyz])\1(ing|ed)$/, '$1');
+  }
+
+  // Handle -ies -> -y (must check before other patterns)
+  if (lower.length >= 5 && /ies$/.test(lower)) {
+    const stem = lower.replace(/ies$/, 'y');
+    if (stem.length >= 3) {
+      return stem;
+    }
+  }
+
   // Remove common suffixes, ensuring the stem is at least 3 chars
   const patterns = [
-    { regex: /ing$/, minLen: 6 }, // running -> run (need 6+ chars: r-u-n-n-i-n-g)
-    { regex: /ed$/, minLen: 5 }, // walked -> walk (need 5+ chars: w-a-l-k-e-d)
-    { regex: /s$/, minLen: 4 }, // runs -> run (need 4+ chars: r-u-n-s)
-    { regex: /es$/, minLen: 5 }, // goes -> go (need 5+ chars: g-o-e-s)
-    { regex: /ies$/, minLen: 6 }, // cries -> cry (need 6+ chars: c-r-i-e-s)
+    { regex: /ing$/, minLen: 6 }, // running -> run (need 6+ chars)
+    { regex: /ed$/, minLen: 5 }, // walked -> walk (need 5+ chars)
+    { regex: /es$/, minLen: 5 }, // boxes -> box (need 5+ chars)
+    { regex: /s$/, minLen: 4 }, // runs -> run (need 4+ chars)
     { regex: /ly$/, minLen: 5 }, // quickly -> quick
     { regex: /er$/, minLen: 5 }, // faster -> fast
     { regex: /est$/, minLen: 6 }, // fastest -> fast
@@ -21,11 +33,6 @@ function simpleStem(word: string): string {
   for (const { regex, minLen } of patterns) {
     if (regex.test(lower) && lower.length >= minLen) {
       const stem = lower.replace(regex, '');
-      // Special case for -ies -> -y
-      if (regex.source === 'ies$') {
-        return stem + 'y';
-      }
-      // Ensure stem is at least 3 chars
       if (stem.length >= 3) {
         return stem;
       }
