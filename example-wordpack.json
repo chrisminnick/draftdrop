@@ -1,0 +1,11 @@
+{
+  "id": "my-custom-pack",
+  "name": "My Custom Word Pack",
+  "description": "A custom collection of words for my project",
+  "words": {
+    "nouns": ["example", "sample", "demo"],
+    "verbs": ["demonstrate", "illustrate", "show"],
+    "adjectives": ["custom", "unique", "special"],
+    "adverbs": ["uniquely", "specially", "distinctly"]
+  }
+}

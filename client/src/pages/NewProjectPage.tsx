@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../db';
 import { id } from '../utils/id';
+import { WordPackSelector } from '../components/WordPackSelector';
 
 export function NewProjectPage() {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('');
   const [characters, setCharacters] = useState(['', '']);
+  const [selectedWordPacks, setSelectedWordPacks] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
 
   const handleAddCharacter = () => {
@@ -53,6 +55,8 @@ export function NewProjectPage() {
         })),
         themesRecent: [],
         sceneOrder: [sceneId],
+        selectedWordPacks:
+          selectedWordPacks.length > 0 ? selectedWordPacks : undefined,
         createdAt: now,
         updatedAt: now,
       });
@@ -253,6 +257,12 @@ export function NewProjectPage() {
               + Add Character
             </button>
           </div>
+
+          {/* Word Packs */}
+          <WordPackSelector
+            selectedPacks={selectedWordPacks}
+            onChange={setSelectedWordPacks}
+          />
 
           {/* Create Button */}
           <button

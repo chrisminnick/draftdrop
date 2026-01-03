@@ -1,3 +1,107 @@
+// 100 most common English words from Oxford English Corpus
+export const COMMON_WORDS = [
+  'the',
+  'be',
+  'to',
+  'of',
+  'and',
+  'a',
+  'in',
+  'that',
+  'have',
+  'I',
+  'it',
+  'for',
+  'not',
+  'on',
+  'with',
+  'he',
+  'as',
+  'you',
+  'do',
+  'at',
+  'this',
+  'but',
+  'his',
+  'by',
+  'from',
+  'they',
+  'we',
+  'say',
+  'her',
+  'she',
+  'or',
+  'an',
+  'will',
+  'my',
+  'one',
+  'all',
+  'would',
+  'there',
+  'their',
+  'what',
+  'so',
+  'up',
+  'out',
+  'if',
+  'about',
+  'who',
+  'get',
+  'which',
+  'go',
+  'me',
+  'when',
+  'make',
+  'can',
+  'like',
+  'time',
+  'no',
+  'just',
+  'him',
+  'know',
+  'take',
+  'people',
+  'into',
+  'year',
+  'your',
+  'good',
+  'some',
+  'could',
+  'them',
+  'see',
+  'other',
+  'than',
+  'then',
+  'now',
+  'look',
+  'only',
+  'come',
+  'its',
+  'over',
+  'think',
+  'also',
+  'back',
+  'after',
+  'use',
+  'two',
+  'how',
+  'our',
+  'work',
+  'first',
+  'well',
+  'way',
+  'even',
+  'new',
+  'want',
+  'because',
+  'any',
+  'these',
+  'give',
+  'day',
+  'most',
+  'us',
+];
+
 export const defaultWordPack = {
   nouns: [
     'shadow',
@@ -13,7 +117,6 @@ export const defaultWordPack = {
     'room',
     'hallway',
     'night',
-    'day',
     'morning',
     'evening',
     'twilight',
@@ -72,38 +175,22 @@ export const defaultWordPack = {
     'hate',
     'pain',
     'joy',
-    'man',
-    'woman',
-    'child',
-    'person',
     'stranger',
     'friend',
     'voice',
     'sound',
     'echo',
-    'cry',
     'scream',
-    'laugh',
-    'hand',
-    'eye',
-    'face',
-    'mouth',
-    'finger',
-    'arm',
-    'world',
     'earth',
     'sky',
     'ground',
     'air',
     'space',
-    'time',
     'moment',
     'hour',
     'minute',
     'second',
     'eternity',
-    'life',
-    'death',
     'fate',
     'destiny',
     'future',
@@ -128,8 +215,6 @@ export const defaultWordPack = {
     'lose',
     'keep',
     'leave',
-    'give',
-    'take',
     'hold',
     'drop',
     'catch',
@@ -143,11 +228,7 @@ export const defaultWordPack = {
     'speak',
     'whisper',
     'shout',
-    'cry',
-    'laugh',
     'sing',
-    'look',
-    'see',
     'watch',
     'stare',
     'glance',
@@ -158,26 +239,16 @@ export const defaultWordPack = {
     'touch',
     'taste',
     'smell',
-    'think',
-    'know',
     'believe',
     'wonder',
     'dream',
     'imagine',
-    'want',
     'need',
     'wish',
-    'hope',
-    'fear',
     'doubt',
-    'love',
-    'hate',
-    'like',
     'enjoy',
     'prefer',
     'desire',
-    'come',
-    'go',
     'return',
     'stay',
     'remain',
@@ -187,7 +258,6 @@ export const defaultWordPack = {
     'build',
     'destroy',
     'create',
-    'make',
     'burn',
     'freeze',
     'melt',
@@ -232,14 +302,9 @@ export const defaultWordPack = {
     'deafening',
     'subtle',
     'harsh',
-    'old',
-    'new',
     'ancient',
     'modern',
-    'young',
     'aged',
-    'small',
-    'large',
     'tiny',
     'huge',
     'vast',
@@ -269,7 +334,6 @@ export const defaultWordPack = {
     'mighty',
     'frail',
     'heavy',
-    'light',
     'weightless',
     'massive',
     'delicate',
@@ -338,61 +402,17 @@ export const defaultWordPack = {
     'mildly',
   ],
   conjunctions: [
-    'and',
-    'but',
-    'or',
     'yet',
-    'so',
     'nor',
-    'because',
     'although',
-    'while',
     'until',
     'unless',
     'since',
-    'if',
-    'when',
-    'where',
     'whether',
     'though',
-    'as',
   ],
-  articles: ['the', 'a', 'an'],
-  pronouns: [
-    'I',
-    'you',
-    'he',
-    'she',
-    'it',
-    'we',
-    'they',
-    'me',
-    'him',
-    'her',
-    'us',
-    'them',
-    'my',
-    'your',
-    'his',
-    'her',
-    'its',
-    'our',
-    'their',
-    'mine',
-    'yours',
-    'hers',
-    'ours',
-    'theirs',
-    'this',
-    'that',
-    'these',
-    'those',
-    'who',
-    'what',
-    'which',
-    'whom',
-    'whose',
-  ],
+  articles: [],
+  pronouns: ['mine', 'yours', 'hers', 'ours', 'theirs', 'whom', 'whose'],
   prepositions: [
     'in',
     'on',
@@ -427,17 +447,135 @@ export const defaultWordPack = {
     'within',
     'beyond',
   ],
+  interjections: [
+    'oh',
+    'ah',
+    'well',
+    'yes',
+    'no',
+    'hey',
+    'wow',
+    'alas',
+    'hmm',
+    'hush',
+    'indeed',
+    'surely',
+    'truly',
+    'perhaps',
+  ],
+  symbols: ['&', '@', '#', '$', '%', '+', '=', '~', '*'],
 };
 
-export function getAllWords(): string[] {
-  return [
-    ...defaultWordPack.nouns,
-    ...defaultWordPack.verbs,
-    ...defaultWordPack.adjectives,
-    ...defaultWordPack.adverbs,
-    ...defaultWordPack.conjunctions,
-    ...defaultWordPack.articles,
-    ...defaultWordPack.pronouns,
-    ...defaultWordPack.prepositions,
-  ];
+// Based on analysis of English literature (http://infomotions.com/blog/2011/02/forays-into-parts-of-speech/)
+// Distribution of parts of speech in written English
+const POS_DISTRIBUTION = {
+  nouns: 0.19, // 19%
+  verbs: 0.15, // 15%
+  prepositions: 0.13, // 13%
+  pronouns: 0.09, // 9%
+  adverbs: 0.07, // 7%
+  adjectives: 0.06, // 6%
+  conjunctions: 0.04, // 4%
+  interjections: 0.005, // 0.5%
+  symbols: 0.005, // 0.5%
+};
+
+// Merge custom word packs with the default pack
+function mergeWordPacks(
+  customPacks: Array<{
+    words: {
+      nouns?: string[];
+      verbs?: string[];
+      adjectives?: string[];
+      adverbs?: string[];
+    };
+  }>
+) {
+  const merged = {
+    nouns: [...defaultWordPack.nouns],
+    verbs: [...defaultWordPack.verbs],
+    adjectives: [...defaultWordPack.adjectives],
+    adverbs: [...defaultWordPack.adverbs],
+    prepositions: [...defaultWordPack.prepositions],
+    pronouns: [...defaultWordPack.pronouns],
+    conjunctions: [...defaultWordPack.conjunctions],
+    interjections: [...defaultWordPack.interjections],
+    symbols: [...defaultWordPack.symbols],
+  };
+
+  for (const pack of customPacks) {
+    if (pack.words.nouns) merged.nouns.push(...pack.words.nouns);
+    if (pack.words.verbs) merged.verbs.push(...pack.words.verbs);
+    if (pack.words.adjectives) merged.adjectives.push(...pack.words.adjectives);
+    if (pack.words.adverbs) merged.adverbs.push(...pack.words.adverbs);
+  }
+
+  return merged;
+}
+
+// Build a weighted word pool based on natural English distribution
+function buildWeightedWordPool(
+  customWords: string[] = [],
+  customPacks: Array<{
+    words: {
+      nouns?: string[];
+      verbs?: string[];
+      adjectives?: string[];
+      adverbs?: string[];
+    };
+  }> = []
+): string[] {
+  const pool: string[] = [];
+  const wordPack =
+    customPacks.length > 0 ? mergeWordPacks(customPacks) : defaultWordPack;
+
+  // Calculate total weight to normalize
+  const totalWeight = Object.values(POS_DISTRIBUTION).reduce(
+    (sum, val) => sum + val,
+    0
+  );
+
+  // Add words from each category proportionally
+  const addWords = (words: string[], weight: number) => {
+    const count = Math.round((weight / totalWeight) * 1000); // Scale to ~1000 words
+    for (let i = 0; i < count; i++) {
+      pool.push(words[i % words.length]);
+    }
+  };
+
+  addWords(wordPack.nouns, POS_DISTRIBUTION.nouns);
+  addWords(wordPack.verbs, POS_DISTRIBUTION.verbs);
+  addWords(wordPack.prepositions, POS_DISTRIBUTION.prepositions);
+  addWords(wordPack.pronouns, POS_DISTRIBUTION.pronouns);
+  addWords(wordPack.adverbs, POS_DISTRIBUTION.adverbs);
+  addWords(wordPack.adjectives, POS_DISTRIBUTION.adjectives);
+  addWords(wordPack.conjunctions, POS_DISTRIBUTION.conjunctions);
+  addWords(wordPack.interjections, POS_DISTRIBUTION.interjections);
+  addWords(wordPack.symbols, POS_DISTRIBUTION.symbols);
+
+  // Add custom words (like character names) as nouns with same distribution
+  if (customWords.length > 0) {
+    const customCount = Math.round(
+      (POS_DISTRIBUTION.nouns / totalWeight) * 100
+    );
+    for (let i = 0; i < customCount; i++) {
+      pool.push(customWords[i % customWords.length]);
+    }
+  }
+
+  return pool;
+}
+
+export function getAllWords(
+  customWords: string[] = [],
+  customPacks: Array<{
+    words: {
+      nouns?: string[];
+      verbs?: string[];
+      adjectives?: string[];
+      adverbs?: string[];
+    };
+  }> = []
+): string[] {
+  return buildWeightedWordPool(customWords, customPacks);
 }

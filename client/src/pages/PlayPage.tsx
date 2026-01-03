@@ -3,16 +3,55 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { FallingWords } from '../games/FallingWords';
 import { id } from '../utils/id';
+import { db } from '../db';
+import {
+  PRE_INSTALLED_WORD_PACKS,
+  type CustomWordPack,
+} from '../customWordPacks';
 
 export function PlayPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { loadProjectData, createCard } = useAppStore();
+  const { loadProjectData, createCard, projects, scenes } = useAppStore();
   const [loading, setLoading] = useState(true);
+  const [wordPacks, setWordPacks] = useState<CustomWordPack[]>([]);
+
+  const project = projects.find((p) => p.id === projectId);
+  const characterNames = project?.cast.map((c) => c.name) || [];
+
+  // Get all unique location names from scenes in this project
+  const locationNames = Array.from(
+    new Set(
+      scenes
+        .filter((s) => s.projectId === projectId)
+        .flatMap((s) => s.tags.locations)
+    )
+  );
+
+  // Combine character names and locations for special words
+  const specialWords = [...characterNames, ...locationNames];
 
   useEffect(() => {
     if (projectId) {
-      loadProjectData(projectId).then(() => setLoading(false));
+      loadProjectData(projectId).then(async () => {
+        // Load selected word packs
+        const proj = await db.projects.get(projectId);
+        if (proj?.selectedWordPacks && proj.selectedWordPacks.length > 0) {
+          const packs = await Promise.all(
+            proj.selectedWordPacks.map(async (packId) => {
+              // Check pre-installed first
+              const preInstalled = PRE_INSTALLED_WORD_PACKS.find(
+                (p) => p.id === packId
+              );
+              if (preInstalled) return preInstalled;
+              // Check custom uploaded packs
+              return await db.customWordPacks.get(packId);
+            })
+          );
+          setWordPacks(packs.filter(Boolean) as CustomWordPack[]);
+        }
+        setLoading(false);
+      });
     }
   }, [projectId, loadProjectData]);
 
@@ -113,7 +152,13 @@ export function PlayPage() {
 
       {/* Game */}
       <main style={{ flex: 1, overflow: 'hidden' }}>
-        <FallingWords onAddText={handleAddText} onGameEnd={handleGameEnd} />
+        <FallingWords
+          onAddText={handleAddText}
+          onGameEnd={handleGameEnd}
+          customWords={characterNames}
+          specialWords={specialWords}
+          customWordPacks={wordPacks}
+        />
       </main>
     </div>
   );

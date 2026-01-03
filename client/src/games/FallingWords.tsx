@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getAllWords } from './wordPacks';
+import { getAllWords, COMMON_WORDS } from './wordPacks';
 
 type Word = {
   id: string;
@@ -7,31 +7,51 @@ type Word = {
   x: number;
   startTime: number;
   duration: number;
+  type: 'regular' | 'special'; // special = common words, character names, locations
 };
-
-const WORDS = getAllWords();
 
 export function FallingWords({
   onAddText,
   onGameEnd,
+  customWords = [],
+  specialWords = [],
+  customWordPacks = [],
 }: {
   onAddText: (text: string) => void;
   onGameEnd?: () => void;
+  customWords?: string[];
+  specialWords?: string[]; // common words, character names, locations
+  customWordPacks?: Array<{
+    words: {
+      nouns?: string[];
+      verbs?: string[];
+      adjectives?: string[];
+      adverbs?: string[];
+    };
+  }>;
 }) {
   const [words, setWords] = useState<Word[]>([]);
+  const WORDS = getAllWords(customWords, customWordPacks);
+  const SPECIAL_WORDS = [...COMMON_WORDS, ...specialWords];
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [captured, setCaptured] = useState<string[]>([]);
   const [currentInput, setCurrentInput] = useState('');
   const intervalRef = useRef<NodeJS.Timeout>();
 
-  const spawnWord = (): Word => {
+  const spawnWord = (forceSpecial = false): Word => {
+    // 10% chance of spawning special word, or forced
+    const isSpecial =
+      forceSpecial || (SPECIAL_WORDS.length > 0 && Math.random() < 0.1);
+    const wordList = isSpecial ? SPECIAL_WORDS : WORDS;
+
     return {
       id: Math.random().toString(36).substr(2, 9),
-      text: WORDS[Math.floor(Math.random() * WORDS.length)],
+      text: wordList[Math.floor(Math.random() * wordList.length)],
       x: Math.random() * 70 + 15, // 15-85%
       startTime: Date.now(),
       duration: 8000 / speed, // Base duration 8 seconds, adjusted by speed
+      type: isSpecial ? 'special' : 'regular',
     };
   };
 
@@ -42,9 +62,10 @@ export function FallingWords({
     }
 
     // Spawn initial words with staggered start
+    // Ensure at least 1 is a special word
     const initial: Word[] = [];
     for (let i = 0; i < 6; i++) {
-      const word = spawnWord();
+      const word = spawnWord(i < 1 && SPECIAL_WORDS.length > 0);
       word.startTime = Date.now() - i * 1000; // Stagger by 1 second each
       initial.push(word);
     }
@@ -59,7 +80,12 @@ export function FallingWords({
 
         // Add new word if needed
         if (updated.length < 6) {
-          updated = [...updated, spawnWord()];
+          // Check if we need more special words
+          const specialCount = updated.filter(
+            (w) => w.type === 'special'
+          ).length;
+          const needsSpecial = SPECIAL_WORDS.length > 0 && specialCount < 1;
+          updated = [...updated, spawnWord(needsSpecial)];
         }
 
         return updated;
@@ -131,11 +157,16 @@ export function FallingWords({
       if (e.key.length === 1 && /[.,!?;:'"-]/.test(e.key)) {
         e.preventDefault();
         setCaptured((prev) => {
-          if (prev.length === 0) return prev;
+          if (prev.length === 0) return [e.key]; // Start with punctuation if no words yet
           const lastWord = prev[prev.length - 1] || '';
           const updated = [...prev];
-          // Remove trailing space, add punctuation, then add space after
-          updated[updated.length - 1] = lastWord.trimEnd() + e.key + ' ';
+          // For quotes, add them without trailing space to allow continuing
+          if (e.key === '"' || e.key === "'") {
+            updated[updated.length - 1] = lastWord.trimEnd() + e.key;
+          } else {
+            // For other punctuation, remove trailing space, add punctuation, then add space after
+            updated[updated.length - 1] = lastWord.trimEnd() + e.key + ' ';
+          }
           return updated;
         });
         return;
@@ -299,17 +330,27 @@ export function FallingWords({
                 left: `${word.x}%`,
                 top: `${progress * 100}%`,
                 padding: '12px 20px',
-                background: isMatching ? '#3b82f6' : '#222',
-                color: '#fff',
+                background: isMatching
+                  ? '#3b82f6'
+                  : word.type === 'special'
+                  ? '#333'
+                  : '#0d9488',
+                color: word.type === 'special' ? '#999' : '#fff',
                 borderRadius: 12,
                 fontSize: 18,
                 fontWeight: 600,
                 cursor: 'pointer',
                 userSelect: 'none',
-                border: isMatching ? '3px solid #fff' : '2px solid #444',
+                border: isMatching
+                  ? '3px solid #fff'
+                  : word.type === 'special'
+                  ? '2px solid #555'
+                  : '2px solid #14b8a6',
                 boxShadow: isMatching
                   ? '0 0 20px rgba(59, 130, 246, 0.5)'
-                  : '0 4px 12px rgba(0,0,0,0.3)',
+                  : word.type === 'special'
+                  ? '0 4px 12px rgba(0,0,0,0.3)'
+                  : '0 4px 12px rgba(20, 184, 166, 0.3)',
                 transition: isMatching ? 'all 0.1s ease' : 'none',
                 transform: isMatching ? 'scale(1.1)' : 'scale(1)',
                 willChange: 'top',

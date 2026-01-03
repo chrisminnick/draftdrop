@@ -7,7 +7,7 @@ type InboxProps = {
 };
 
 export function Inbox({ sceneId, onClose }: InboxProps) {
-  const { cards, toggleCardPin, appendCardToScene } = useAppStore();
+  const { cards, toggleCardPin, appendCardToScene, deleteCard } = useAppStore();
   const [filter, setFilter] = useState<'all' | 'pinned' | 'unused' | 'used'>(
     'unused'
   );
@@ -22,6 +22,12 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
 
   const handleInsertCard = async (cardId: string) => {
     await appendCardToScene(sceneId, cardId);
+  };
+
+  const handleDeleteCard = async (cardId: string) => {
+    if (confirm('Delete this card? This action cannot be undone.')) {
+      await deleteCard(cardId);
+    }
   };
 
   return (
@@ -132,19 +138,36 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
                   <div style={{ fontSize: 12, opacity: 0.6 }}>
                     {card.type === 'stream' ? '📝 Stream' : '📄 Card'}
                   </div>
-                  <button
-                    onClick={() => toggleCardPin(card.id)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: card.status === 'pinned' ? '#fbbf24' : '#666',
-                      fontSize: 16,
-                      cursor: 'pointer',
-                      padding: 0,
-                    }}
-                  >
-                    {card.status === 'pinned' ? '📌' : '○'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      onClick={() => toggleCardPin(card.id)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: card.status === 'pinned' ? '#fbbf24' : '#666',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                      title={card.status === 'pinned' ? 'Unpin' : 'Pin'}
+                    >
+                      {card.status === 'pinned' ? '📌' : '○'}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteCard(card.id)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#ef4444',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                      title="Delete card"
+                    >
+                      🗑️
+                    </button>
+                  </div>
                 </div>
 
                 {/* Card Content */}

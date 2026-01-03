@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db, type Project } from '../db';
+import { useAppStore } from '../store';
+import { ProjectSettingsModal } from '../components/ProjectSettingsModal';
 
 export function ProjectPickerPage() {
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const { updateProjectMetadata, deleteProject } = useAppStore();
 
   useEffect(() => {
     loadProjects();
@@ -22,6 +26,11 @@ export function ProjectPickerPage() {
 
   const handleSelectProject = (projectId: string) => {
     navigate(`/project/${projectId}/play`);
+  };
+
+  const handleDeleteProject = async (projectId: string) => {
+    await deleteProject(projectId);
+    await loadProjects();
   };
 
   if (loading) {
@@ -111,50 +120,74 @@ export function ProjectPickerPage() {
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {projects.map((project) => (
-                <button
+                <div
                   key={project.id}
-                  onClick={() => handleSelectProject(project.id)}
                   style={{
+                    position: 'relative',
                     padding: '20px 24px',
                     background: '#1a1a1a',
                     border: '2px solid #333',
                     borderRadius: 12,
                     color: '#fff',
-                    textAlign: 'left',
-                    cursor: 'pointer',
                     transition: 'all 0.2s',
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#222';
-                    e.currentTarget.style.borderColor = '#3b82f6';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#1a1a1a';
-                    e.currentTarget.style.borderColor = '#333';
-                  }}
                 >
-                  <div
-                    style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}
-                  >
-                    {project.title || 'Untitled Project'}
-                  </div>
-                  <div
+                  <button
+                    onClick={() => handleSelectProject(project.id)}
                     style={{
-                      fontSize: 14,
-                      opacity: 0.6,
-                      display: 'flex',
-                      gap: 16,
+                      width: '100%',
+                      background: 'none',
+                      border: 'none',
+                      color: '#fff',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      padding: 0,
+                      paddingRight: '40px',
                     }}
                   >
-                    {project.genre && <span>Genre: {project.genre}</span>}
-                    <span>{project.cast.length} characters</span>
-                    <span>{project.sceneOrder.length} scenes</span>
-                  </div>
-                  <div style={{ fontSize: 12, opacity: 0.4, marginTop: 8 }}>
-                    Last updated:{' '}
-                    {new Date(project.updatedAt).toLocaleDateString()}
-                  </div>
-                </button>
+                    <div
+                      style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}
+                    >
+                      {project.title || 'Untitled Project'}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 14,
+                        opacity: 0.6,
+                        display: 'flex',
+                        gap: 16,
+                      }}
+                    >
+                      {project.genre && <span>Genre: {project.genre}</span>}
+                      <span>{project.cast.length} characters</span>
+                      <span>{project.sceneOrder.length} scenes</span>
+                    </div>
+                    <div style={{ fontSize: 12, opacity: 0.4, marginTop: 8 }}>
+                      Last updated:{' '}
+                      {new Date(project.updatedAt).toLocaleDateString()}
+                    </div>
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingProject(project);
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: '16px',
+                      right: '16px',
+                      background: 'none',
+                      border: 'none',
+                      color: '#999',
+                      fontSize: 20,
+                      cursor: 'pointer',
+                      padding: '4px',
+                    }}
+                    title="Project settings"
+                  >
+                    ⚙️
+                  </button>
+                </div>
               ))}
             </div>
           </div>
@@ -173,6 +206,25 @@ export function ProjectPickerPage() {
           </div>
         )}
       </div>
+
+      {/* Project Settings Modal */}
+      {editingProject && (
+        <ProjectSettingsModal
+          project={editingProject}
+          onSave={async (
+            updates: Partial<Pick<Project, 'title' | 'genre'>>
+          ) => {
+            await updateProjectMetadata(editingProject.id, updates);
+            await loadProjects();
+            setEditingProject(null);
+          }}
+          onDelete={() => {
+            handleDeleteProject(editingProject.id);
+            setEditingProject(null);
+          }}
+          onClose={() => setEditingProject(null)}
+        />
+      )}
     </div>
   );
 }

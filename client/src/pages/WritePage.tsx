@@ -3,16 +3,25 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { Editor } from '../components/Editor';
 import { Inbox } from '../components/Inbox';
+import { SceneSettingsModal } from '../components/SceneSettingsModal';
 import { type Scene } from '../db';
 
 export function WritePage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { loadProjectData, scenes, cards, updateSceneText, createScene } =
-    useAppStore();
+  const {
+    loadProjectData,
+    scenes,
+    cards,
+    updateSceneText,
+    createScene,
+    updateSceneMetadata,
+    deleteScene,
+  } = useAppStore();
   const [loading, setLoading] = useState(true);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [showInbox, setShowInbox] = useState(false);
+  const [editingScene, setEditingScene] = useState<Scene | null>(null);
 
   useEffect(() => {
     if (projectId) {
@@ -25,6 +34,11 @@ export function WritePage() {
   useEffect(() => {
     if (scenes.length > 0 && !activeSceneId) {
       setActiveSceneId(scenes[0].id);
+    } else if (scenes.length === 0) {
+      setActiveSceneId(null);
+    } else if (activeSceneId && !scenes.find((s) => s.id === activeSceneId)) {
+      // Active scene was deleted
+      setActiveSceneId(scenes[0]?.id || null);
     }
   }, [scenes, activeSceneId]);
 
@@ -32,6 +46,10 @@ export function WritePage() {
     if (projectId) {
       await createScene(projectId);
     }
+  };
+
+  const handleDeleteScene = async (sceneId: string) => {
+    await deleteScene(sceneId);
   };
 
   const activeScene = scenes.find((s) => s.id === activeSceneId);
@@ -179,33 +197,60 @@ export function WritePage() {
           </div>
           <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
             {scenes.map((scene, index) => (
-              <button
+              <div
                 key={scene.id}
-                onClick={() => setActiveSceneId(scene.id)}
                 style={{
-                  width: '100%',
-                  padding: '12px',
                   marginBottom: 4,
-                  background:
-                    activeSceneId === scene.id ? '#1a1a1a' : 'transparent',
-                  border:
-                    activeSceneId === scene.id
-                      ? '2px solid #3b82f6'
-                      : '2px solid transparent',
-                  borderRadius: 8,
-                  color: '#fff',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  fontSize: 14,
+                  position: 'relative',
                 }}
               >
-                <div style={{ fontWeight: 600 }}>
-                  {scene.title || `Scene ${index + 1}`}
-                </div>
-                <div style={{ fontSize: 12, opacity: 0.5, marginTop: 4 }}>
-                  {scene.text.split(/\s+/).filter(Boolean).length} words
-                </div>
-              </button>
+                <button
+                  onClick={() => setActiveSceneId(scene.id)}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    paddingRight: '36px',
+                    background:
+                      activeSceneId === scene.id ? '#1a1a1a' : 'transparent',
+                    border:
+                      activeSceneId === scene.id
+                        ? '2px solid #3b82f6'
+                        : '2px solid transparent',
+                    borderRadius: 8,
+                    color: '#fff',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    fontSize: 14,
+                  }}
+                >
+                  <div style={{ fontWeight: 600 }}>
+                    {scene.title || `Scene ${index + 1}`}
+                  </div>
+                  <div style={{ fontSize: 12, opacity: 0.5, marginTop: 4 }}>
+                    {scene.text.split(/\s+/).filter(Boolean).length} words
+                  </div>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingScene(scene);
+                  }}
+                  style={{
+                    position: 'absolute',
+                    top: '8px',
+                    right: '8px',
+                    background: 'none',
+                    border: 'none',
+                    color: '#999',
+                    fontSize: 16,
+                    cursor: 'pointer',
+                    padding: '4px',
+                  }}
+                  title="Scene settings"
+                >
+                  ⚙️
+                </button>
+              </div>
             ))}
           </div>
         </div>
@@ -238,6 +283,18 @@ export function WritePage() {
           <Inbox sceneId={activeScene.id} onClose={() => setShowInbox(false)} />
         )}
       </div>
+
+      {/* Scene Settings Modal */}
+      {editingScene && (
+        <SceneSettingsModal
+          scene={editingScene}
+          onSave={(updates: Partial<Pick<Scene, 'title' | 'tags'>>) =>
+            updateSceneMetadata(editingScene.id, updates)
+          }
+          onDelete={() => handleDeleteScene(editingScene.id)}
+          onClose={() => setEditingScene(null)}
+        />
+      )}
     </div>
   );
 }
