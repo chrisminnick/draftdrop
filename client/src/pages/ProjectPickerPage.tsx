@@ -33,7 +33,8 @@ export function ProjectPickerPage() {
 
       if (response.ok) {
         const data = await response.json();
-        setProjects(data);
+        // Map server _id to client id
+        setProjects(data.map((p: any) => ({ ...p, id: p._id })));
       } else {
         setError('Failed to load projects');
       }

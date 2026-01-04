@@ -111,6 +111,7 @@ export function FallingWords({
   const SPECIAL_WORDS = [...COMMON_WORDS, ...specialWords];
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [spawnInterval, setSpawnInterval] = useState(1);
   const [captured, setCaptured] = useState<string[]>([]);
   const [currentInput, setCurrentInput] = useState('');
   const intervalRef = useRef<NodeJS.Timeout>();
@@ -140,22 +141,22 @@ export function FallingWords({
     // Spawn initial words with staggered start
     // Ensure at least 1 is a special word
     const initial: Word[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       const word = spawnWord(i < 1 && SPECIAL_WORDS.length > 0);
-      word.startTime = Date.now() - i * 1000; // Stagger by 1 second each
+      word.startTime = Date.now() - i * spawnInterval * 1000; // Stagger based on spawn interval
       initial.push(word);
     }
     setWords(initial);
 
-    // Cleanup old words and spawn new ones every second
+    // Cleanup old words and spawn new ones at variable rate
     intervalRef.current = setInterval(() => {
       setWords((prev) => {
         const now = Date.now();
         // Remove words that have finished falling
         let updated = prev.filter((w) => now - w.startTime < w.duration + 500);
 
-        // Add new word if needed
-        if (updated.length < 6) {
+        // Add new word (limit to 20 max to prevent overwhelming)
+        if (updated.length < 20) {
           // Check if we need more special words
           const specialCount = updated.filter(
             (w) => w.type === 'special'
@@ -166,14 +167,14 @@ export function FallingWords({
 
         return updated;
       });
-    }, 1000);
+    }, spawnInterval * 1000);
 
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [playing, speed]);
+  }, [playing, speed, spawnInterval]);
 
   // Force re-render every frame for smooth animation
   const [, setTick] = useState(0);
@@ -382,15 +383,30 @@ export function FallingWords({
           <input
             type="range"
             min="0.5"
-            max="2"
+            max="4"
             step="0.1"
             value={speed}
             onChange={(e) => setSpeed(parseFloat(e.target.value))}
-            disabled={!playing}
             style={{ width: 120 }}
           />
           <span style={{ fontSize: 14, minWidth: 40 }}>
             {speed.toFixed(1)}x
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <label style={{ fontSize: 14, opacity: 0.8 }}>Spawn Rate:</label>
+          <input
+            type="range"
+            min="0.3"
+            max="2"
+            step="0.1"
+            value={2.3 - spawnInterval}
+            onChange={(e) => setSpawnInterval(2.3 - parseFloat(e.target.value))}
+            style={{ width: 120 }}
+          />
+          <span style={{ fontSize: 14, minWidth: 40 }}>
+            {spawnInterval.toFixed(1)}s
           </span>
         </div>
 

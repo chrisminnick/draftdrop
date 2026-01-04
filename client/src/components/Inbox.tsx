@@ -1,16 +1,84 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppStore } from '../store';
+import { useAuth } from '../contexts/AuthContext';
+import { useParams } from 'react-router-dom';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 type InboxProps = {
   sceneId: string;
   onClose: () => void;
 };
 
+interface ServerCard {
+  _id: string;
+  userId: string;
+  projectId: string;
+  type: string;
+  content: string;
+  contentMeta?: any;
+  source: { gameType: string; sessionId: string };
+  tags: any;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export function Inbox({ sceneId, onClose }: InboxProps) {
-  const { cards, toggleCardPin, appendCardToScene, deleteCard } = useAppStore();
+  const { projectId } = useParams<{ projectId: string }>();
+  const { token } = useAuth();
+  const { appendCardToScene } = useAppStore();
   const [filter, setFilter] = useState<'all' | 'pinned' | 'unused' | 'used'>(
     'unused'
   );
+  const [scope, setScope] = useState<'project' | 'global'>('project');
+  const [cards, setCards] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadCards = async () => {
+    if (!token) return;
+    setLoading(true);
+
+    try {
+      const url =
+        scope === 'global'
+          ? `${API_URL}/cards`
+          : `${API_URL}/cards/project/${projectId}`;
+
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data: ServerCard[] = await response.json();
+        setCards(
+          data.map((c) => ({
+            id: c._id,
+            projectId: c.projectId,
+            type: c.type,
+            content: c.content,
+            contentMeta: c.contentMeta,
+            source: c.source,
+            tags: c.tags,
+            status: c.status,
+            createdAt: new Date(c.createdAt).getTime(),
+            updatedAt: new Date(c.updatedAt).getTime(),
+          }))
+        );
+      }
+    } catch (error) {
+      console.error('Failed to load cards:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCards();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, projectId, token]);
 
   const filteredCards = cards.filter((card) => {
     if (filter === 'pinned') return card.status === 'pinned';
@@ -22,11 +90,44 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
 
   const handleInsertCard = async (cardId: string) => {
     await appendCardToScene(sceneId, cardId);
+    await loadCards();
+  };
+
+  const handleTogglePin = async (cardId: string) => {
+    if (!token) return;
+    const card = cards.find((c) => c.id === cardId);
+    if (!card) return;
+
+    try {
+      const newStatus = card.status === 'pinned' ? 'inbox' : 'pinned';
+      await fetch(`${API_URL}/cards/${cardId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      await loadCards();
+    } catch (error) {
+      console.error('Failed to toggle pin:', error);
+    }
   };
 
   const handleDeleteCard = async (cardId: string) => {
-    if (confirm('Delete this card? This action cannot be undone.')) {
-      await deleteCard(cardId);
+    if (!token) return;
+    if (!confirm('Delete this card? This action cannot be undone.')) return;
+
+    try {
+      await fetch(`${API_URL}/cards/${cardId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      await loadCards();
+    } catch (error) {
+      console.error('Failed to delete card:', error);
     }
   };
 
@@ -76,6 +177,8 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
           borderBottom: '1px solid #333',
           display: 'flex',
           gap: 8,
+          flexWrap: 'wrap',
+          alignItems: 'center',
         }}
       >
         {(['all', 'pinned', 'unused', 'used'] as const).map((f) => (
@@ -96,6 +199,65 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
             {f}
           </button>
         ))}
+        <div
+          style={{
+            marginLeft: 'auto',
+            display: 'flex',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          <span style={{ fontSize: 12, color: '#999' }}>Project</span>
+          <label
+            style={{
+              position: 'relative',
+              display: 'inline-block',
+              width: 44,
+              height: 24,
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={scope === 'global'}
+              onChange={(e) =>
+                setScope(e.target.checked ? 'global' : 'project')
+              }
+              style={{
+                opacity: 0,
+                width: 0,
+                height: 0,
+              }}
+            />
+            <span
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                backgroundColor: scope === 'global' ? '#3b82f6' : '#555',
+                borderRadius: 24,
+                transition: 'background-color 0.2s',
+              }}
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  content: '',
+                  height: 18,
+                  width: 18,
+                  left: scope === 'global' ? 23 : 3,
+                  bottom: 3,
+                  backgroundColor: 'white',
+                  borderRadius: '50%',
+                  transition: 'left 0.2s',
+                }}
+              />
+            </span>
+          </label>
+          <span style={{ fontSize: 12, color: '#999' }}>Global</span>
+        </div>
       </div>
 
       {/* Cards List */}
@@ -140,7 +302,7 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button
-                      onClick={() => toggleCardPin(card.id)}
+                      onClick={() => handleTogglePin(card.id)}
                       style={{
                         background: 'none',
                         border: 'none',

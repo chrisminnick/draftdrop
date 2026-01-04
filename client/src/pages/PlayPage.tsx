@@ -8,11 +8,15 @@ import {
   PRE_INSTALLED_WORD_PACKS,
   type CustomWordPack,
 } from '../customWordPacks';
+import { useAuth } from '../contexts/AuthContext';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function PlayPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { loadProjectData, createCard, projects, scenes } = useAppStore();
+  const { token } = useAuth();
+  const { loadProjectData, projects, scenes } = useAppStore();
   const [loading, setLoading] = useState(true);
   const [wordPacks, setWordPacks] = useState<CustomWordPack[]>([]);
 
@@ -56,18 +60,26 @@ export function PlayPage() {
   }, [projectId, loadProjectData]);
 
   const handleAddText = async (text: string) => {
-    if (!projectId) return;
+    if (!projectId || !token) return;
 
     const sessionId = id('session-');
-    await createCard({
-      id: id('card-'),
-      projectId,
-      type: 'stream',
-      content: text,
-      source: { gameType: 'falling-words', sessionId },
-      status: 'inbox',
-      createdAt: Date.now(),
-    });
+    try {
+      await fetch(`${API_URL}/cards/project/${projectId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          type: 'stream',
+          content: text,
+          source: { gameType: 'falling-words', sessionId },
+          status: 'inbox',
+        }),
+      });
+    } catch (error) {
+      console.error('Failed to create card:', error);
+    }
   };
 
   const handleGameEnd = () => {

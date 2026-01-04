@@ -5,31 +5,92 @@ import { Editor } from '../components/Editor';
 import { Inbox } from '../components/Inbox';
 import { SceneSettingsModal } from '../components/SceneSettingsModal';
 import { type Scene } from '../db';
+import { useAuth } from '../contexts/AuthContext';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+
+interface ServerScene {
+  _id: string;
+  userId: string;
+  projectId: string;
+  title: string;
+  text: string;
+  tags: { characters: string[]; locations: string[]; tones: string[] };
+  createdAt: string;
+  updatedAt: string;
+}
 
 export function WritePage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const {
-    loadProjectData,
-    scenes,
-    cards,
-    updateSceneText,
-    createScene,
-    updateSceneMetadata,
-    deleteScene,
-  } = useAppStore();
+  const { token } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [scenes, setScenes] = useState<Scene[]>([]);
+  const [cards, setCards] = useState<any[]>([]);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [showInbox, setShowInbox] = useState(false);
   const [editingScene, setEditingScene] = useState<Scene | null>(null);
 
-  useEffect(() => {
-    if (projectId) {
-      loadProjectData(projectId).then(() => {
-        setLoading(false);
-      });
+  const loadScenes = async () => {
+    if (!projectId || !token) {
+      setLoading(false);
+      return;
     }
-  }, [projectId, loadProjectData]);
+
+    try {
+      const response = await fetch(`${API_URL}/scenes/project/${projectId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data: ServerScene[] = await response.json();
+        setScenes(
+          data.map((s) => ({
+            id: s._id,
+            projectId: s.projectId,
+            title: s.title,
+            text: s.text,
+            tags: s.tags,
+            createdAt: new Date(s.createdAt).getTime(),
+            updatedAt: new Date(s.updatedAt).getTime(),
+          }))
+        );
+      }
+    } catch (error) {
+      console.error('Failed to load scenes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadCards = async () => {
+    if (!projectId || !token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/cards/project/${projectId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCards(data.map((c: any) => ({ ...c, id: c._id })));
+      }
+    } catch (error) {
+      console.error('Failed to load cards:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (projectId && token) {
+      loadScenes();
+      loadCards();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId, token]);
 
   useEffect(() => {
     if (scenes.length > 0 && !activeSceneId) {
@@ -43,13 +104,87 @@ export function WritePage() {
   }, [scenes, activeSceneId]);
 
   const handleCreateScene = async () => {
-    if (projectId) {
-      await createScene(projectId);
+    if (!projectId || !token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/scenes/project/${projectId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title: `Scene ${scenes.length + 1}`,
+        }),
+      });
+
+      if (response.ok) {
+        await loadScenes();
+      }
+    } catch (error) {
+      console.error('Failed to create scene:', error);
     }
   };
 
   const handleDeleteScene = async (sceneId: string) => {
-    await deleteScene(sceneId);
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/scenes/${sceneId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        await loadScenes();
+      }
+    } catch (error) {
+      console.error('Failed to delete scene:', error);
+    }
+  };
+
+  const updateSceneText = async (sceneId: string, text: string) => {
+    if (!token) return;
+
+    try {
+      await fetch(`${API_URL}/scenes/${sceneId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ text }),
+      });
+      // Optimistically update local state
+      setScenes((prev) =>
+        prev.map((s) => (s.id === sceneId ? { ...s, text } : s))
+      );
+    } catch (error) {
+      console.error('Failed to update scene:', error);
+    }
+  };
+
+  const updateSceneMetadata = async (
+    sceneId: string,
+    updates: Partial<Pick<Scene, 'title' | 'tags'>>
+  ) => {
+    if (!token) return;
+
+    try {
+      await fetch(`${API_URL}/scenes/${sceneId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(updates),
+      });
+      await loadScenes();
+    } catch (error) {
+      console.error('Failed to update scene metadata:', error);
+    }
   };
 
   const activeScene = scenes.find((s) => s.id === activeSceneId);
