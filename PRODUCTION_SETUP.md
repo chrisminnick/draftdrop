@@ -64,42 +64,54 @@ docker-compose up --build
 3. Get your connection string
 4. Whitelist IP: `0.0.0.0/0` (or specific AWS IPs)
 
-#### Step 2: Configure GitHub Secrets
-
-Go to GitHub repo → Settings → Secrets and variables → Actions
-
-Add these secrets:
-
-- `AWS_ACCESS_KEY_ID` - Your AWS access key
-- `AWS_SECRET_ACCESS_KEY` - Your AWS secret key
-- `AWS_REGION` - e.g., `us-east-1`
-- `VITE_API_URL` - Your production API URL (e.g., `https://api.draftdrop.app`)
-
-#### Step 3: Create AWS Amplify App
+#### Step 2: Create AWS Amplify App
 
 1. Go to AWS Amplify Console
 2. Click "New app" → "Host web app"
-3. Connect your GitHub repository
+3. **Connect your GitHub repository** (select your repo and `main` branch)
 4. Amplify will auto-detect the `amplify.yml` configuration
-5. Add environment variables in Amplify Console:
-   - `MONGO_URL` - Your MongoDB Atlas connection string
-   - `JWT_SECRET` - Generate a secure random string (min 32 chars)
-   - `CLIENT_ORIGIN` - Your domain (e.g., `https://draftdrop.app`)
-   - `NODE_ENV` - `production`
+5. Click "Next" and then "Save and deploy"
+
+#### Step 3: Configure Environment Variables
+
+In Amplify Console → App Settings → Environment variables, add:
+
+- `MONGO_URL` - Your MongoDB Atlas connection string
+- `JWT_SECRET` - Generate with: `openssl rand -base64 32`
+- `CLIENT_ORIGIN` - Your Amplify URL (e.g., `https://main.xxxxx.amplifyapp.com`)
+- `NODE_ENV` - `production`
+
+After adding environment variables, redeploy the app.
 
 #### Step 4: Deploy
 
 ```bash
 git add .
-git commit -m "Add production deployment configuration"
+git commit -m "Ready for production deployment"
 git push origin main
 ```
 
-GitHub Actions will automatically:
+Amplify will automatically:
 
-- Run tests
-- Build the application
-- Deploy to AWS
+- Detect the push to main branch
+- Run the build process
+- Deploy to production
+- Provide a live URL
+
+**No GitHub Actions or AWS credentials needed!** Amplify handles everything through its native GitHub integration.
+
+### Alternative: GitHub Actions Deployment (Optional)
+
+If you want to use GitHub Actions for Docker/ECS deployment instead:
+
+1. Create IAM user with these permissions:
+   - `AmazonEC2ContainerRegistryPowerUser` (for ECR)
+   - `AmazonECS_FullAccess` (for ECS)
+2. Add to GitHub Secrets:
+   - `AWS_ACCESS_KEY_ID`
+   - `AWS_SECRET_ACCESS_KEY`
+   - `AWS_REGION`
+3. Push to main to trigger the workflow in `.github/workflows/deploy.yml`
 
 ## Available Scripts
 

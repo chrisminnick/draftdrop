@@ -12,15 +12,13 @@ Before deploying to AWS, you need:
 
 2. **AWS Account**
 
-   - IAM user with programmatic access
-   - Permissions for ECR, ECS, or Amplify
+   - For Amplify (recommended): No IAM user or credentials needed
+   - For ECS/Docker: IAM user with ECR and ECS permissions
 
-3. **GitHub Secrets** (Settings → Secrets and variables → Actions)
-   - `AWS_ACCESS_KEY_ID` - Your AWS access key
-   - `AWS_SECRET_ACCESS_KEY` - Your AWS secret key
-   - `AWS_REGION` - Your AWS region (e.g., us-east-1)
-   - `VITE_API_URL` - Production API URL (e.g., https://api.draftdrop.app)
-   - `AMPLIFY_APP_ID` - (If using Amplify)
+3. **GitHub Repository**
+   - Code pushed to GitHub
+   - For Amplify: Uses native GitHub integration (no secrets needed)
+   - For ECS: Requires GitHub Secrets for AWS credentials
 
 ## Deployment Options
 
@@ -30,21 +28,27 @@ Before deploying to AWS, you need:
 
 - Simplest deployment for full-stack apps
 - Automatic SSL certificates
-- Built-in CI/CD
+- Built-in CI/CD (no GitHub Actions needed)
 - Easy scaling
+- No AWS credentials required
 
 **Steps:**
 
-1. Create an Amplify app in AWS Console
-2. Connect your GitHub repository
-3. Configure build settings (use the GitHub Actions workflow)
-4. Set environment variables in Amplify Console:
+1. Go to AWS Amplify Console → "New app" → "Host web app"
+2. **Connect your GitHub repository** and select the `main` branch
+3. Amplify auto-detects the `amplify.yml` build configuration
+4. Click "Next" then "Save and deploy"
+5. Set environment variables in Amplify Console (App Settings → Environment variables):
    - `MONGO_URL` - Your MongoDB Atlas connection string
-   - `JWT_SECRET` - A secure random string
-   - `CLIENT_ORIGIN` - Your domain (e.g., https://draftdrop.app)
-   - `NODE_ENV` - production
+   - `JWT_SECRET` - Generate with: `openssl rand -base64 32`
+   - `CLIENT_ORIGIN` - Your Amplify URL (provided after first deployment)
+   - `NODE_ENV` - `production`
+6. Redeploy after adding environment variables
+7. Every push to `main` automatically triggers a new deployment
 
-### Option 2: AWS ECS with Docker
+**Note:** Amplify uses native GitHub integration - no GitHub Actions or AWS IAM credentials needed!
+
+### Option 2: AWS ECS with Docker (Advanced)
 
 **Pros:**
 
@@ -52,14 +56,20 @@ Before deploying to AWS, you need:
 - Containerized deployment
 - Better for complex applications
 
+**Note:** Requires GitHub Actions workflow and AWS IAM credentials
+
 **Steps:**
 
-1. Create ECR repository: `aws ecr create-repository --repository-name draftdrop`
-2. Create ECS cluster
-3. Define ECS task definition
-4. Create ECS service
-5. Set up Application Load Balancer
-6. GitHub Actions will automatically push images and deploy
+1. Create IAM user with permissions:
+   - `AmazonEC2ContainerRegistryPowerUser`
+   - `AmazonECS_FullAccess`
+2. Add AWS credentials to GitHub Secrets
+3. Create ECR repository: `aws ecr create-repository --repository-name draftdrop`
+4. Create ECS cluster
+5. Define ECS task definition
+6. Create ECS service
+7. Set up Application Load Balancer
+8. Push to main - GitHub Actions will build and deploy
 
 ### Option 3: AWS Elastic Beanstalk
 
