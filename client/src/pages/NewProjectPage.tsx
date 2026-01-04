@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { db } from '../db';
-import { id } from '../utils/id';
 import { WordPackSelector } from '../components/WordPackSelector';
+import { useAuth } from '../contexts/AuthContext';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function NewProjectPage() {
   const navigate = useNavigate();
+  const { token } = useAuth();
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('');
   const [characters, setCharacters] = useState(['', '']);
@@ -29,7 +31,7 @@ export function NewProjectPage() {
   };
 
   const handleCreate = async () => {
-    if (creating) return;
+    if (creating || !token) return;
 
     const validCharacters = characters.filter((c) => c.trim());
     if (validCharacters.length < 2) {
@@ -40,40 +42,30 @@ export function NewProjectPage() {
     setCreating(true);
 
     try {
-      const projectId = id('project-');
-      const sceneId = id('scene-');
-      const now = Date.now();
-
-      // Create project
-      await db.projects.put({
-        id: projectId,
-        title: title.trim() || 'Untitled Project',
-        genre: genre.trim(),
-        cast: validCharacters.map((name) => ({
-          id: id('char-'),
-          name: name.trim(),
-        })),
-        themesRecent: [],
-        sceneOrder: [sceneId],
-        selectedWordPacks:
-          selectedWordPacks.length > 0 ? selectedWordPacks : undefined,
-        createdAt: now,
-        updatedAt: now,
+      const response = await fetch(`${API_URL}/projects`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title: title.trim() || 'Untitled Project',
+          genre: genre.trim(),
+          cast: validCharacters.map((name) => ({
+            id: `char-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            name: name.trim(),
+          })),
+        }),
       });
 
-      // Create first scene
-      await db.scenes.put({
-        id: sceneId,
-        projectId,
-        title: 'Scene 1',
-        text: '',
-        tags: { characters: [], locations: [], tones: [] },
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      // Navigate to play page
-      navigate(`/project/${projectId}/play`);
+      if (response.ok) {
+        const data = await response.json();
+        navigate(`/project/${data.project._id}/play`);
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to create project');
+        setCreating(false);
+      }
     } catch (error) {
       console.error('Failed to create project:', error);
       alert('Failed to create project. Please try again.');

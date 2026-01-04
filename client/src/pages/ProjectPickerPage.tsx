@@ -1,27 +1,48 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { db, type Project } from '../db';
-import { useAppStore } from '../store';
+import { type Project } from '../db';
 import { ProjectSettingsModal } from '../components/ProjectSettingsModal';
+import { useAuth } from '../contexts/AuthContext';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function ProjectPickerPage() {
   const navigate = useNavigate();
+  const { user, isAdmin, token } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const { updateProjectMetadata, deleteProject } = useAppStore();
 
   useEffect(() => {
     loadProjects();
-  }, []);
+  }, [token]);
 
   const loadProjects = async () => {
-    const allProjects = await db.projects
-      .orderBy('updatedAt')
-      .reverse()
-      .toArray();
-    setProjects(allProjects);
-    setLoading(false);
+    if (!token) return;
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch(`${API_URL}/projects`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setProjects(data);
+      } else {
+        setError('Failed to load projects');
+      }
+    } catch (err) {
+      setError('Failed to connect to server');
+      console.error('Failed to load projects:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSelectProject = (projectId: string) => {
@@ -29,8 +50,52 @@ export function ProjectPickerPage() {
   };
 
   const handleDeleteProject = async (projectId: string) => {
-    await deleteProject(projectId);
-    await loadProjects();
+    if (!token) return;
+
+    if (!confirm('Are you sure you want to delete this project?')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/projects/${projectId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        await loadProjects();
+      } else {
+        alert('Failed to delete project');
+      }
+    } catch (err) {
+      alert('Failed to delete project');
+    }
+  };
+
+  const updateProjectMetadata = async (
+    projectId: string,
+    updates: Partial<Pick<Project, 'title' | 'genre'>>
+  ) => {
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        alert('Failed to update project');
+      }
+    } catch (err) {
+      alert('Failed to update project');
+    }
   };
 
   if (loading) {
@@ -60,6 +125,48 @@ export function ProjectPickerPage() {
       }}
     >
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
+        {/* User Menu */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: 12,
+            marginBottom: 24,
+          }}
+        >
+          <button
+            onClick={() => navigate('/profile')}
+            style={{
+              padding: '8px 16px',
+              background: '#333',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 6,
+              cursor: 'pointer',
+              fontSize: 14,
+            }}
+          >
+            👤 {user?.name || user?.email}
+          </button>
+          {isAdmin && (
+            <button
+              onClick={() => navigate('/admin')}
+              style={{
+                padding: '8px 16px',
+                background: '#764ba2',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 6,
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+            >
+              👑 Admin
+            </button>
+          )}
+        </div>
+
         {/* Header */}
         <div style={{ marginBottom: 48, textAlign: 'center' }}>
           <h1
@@ -79,6 +186,22 @@ export function ProjectPickerPage() {
             Writing as play
           </p>
         </div>
+
+        {/* Error Message */}
+        {error && (
+          <div
+            style={{
+              padding: '16px',
+              marginBottom: '24px',
+              background: '#fee',
+              color: '#c00',
+              borderRadius: '8px',
+              textAlign: 'center',
+            }}
+          >
+            {error}
+          </div>
+        )}
 
         {/* New Project Button */}
         <button
