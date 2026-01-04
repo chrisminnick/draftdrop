@@ -110,7 +110,7 @@ export function WordPackSelector({
           onClick={() => fileInputRef.current?.click()}
           style={{
             padding: '6px 12px',
-            background: '#3b82f6',
+            background: '#1766A3',
             color: '#fff',
             border: 'none',
             borderRadius: 6,
@@ -166,7 +166,7 @@ export function WordPackSelector({
                 ? '#1e3a5f'
                 : '#1a1a1a',
               border: selectedPacks.includes(pack.id)
-                ? '2px solid #3b82f6'
+                ? '2px solid #1766A3'
                 : '1px solid #333',
               borderRadius: 6,
               cursor: 'pointer',

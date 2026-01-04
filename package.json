@@ -1,5 +1,5 @@
 {
-  "name": "noveltoy",
+  "name": "draftdrop",
   "private": true,
   "workspaces": [
     "client",
@@ -8,7 +8,10 @@
   ],
   "scripts": {
     "dev": "concurrently -k \"npm:dev --workspace server\" \"npm:dev --workspace client\"",
-    "lint": "npm -ws lint"
+    "build": "npm run build --workspace client && npm run build --workspace server",
+    "start": "npm start --workspace server",
+    "lint": "npm -ws lint",
+    "test:run": "npm run test:run --workspace client"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

@@ -1,4 +1,4 @@
-# NovelToy (MERN prototype)
+# DraftDrop (MERN prototype)
 
 Local-first React mini-game prototype for generating novel draft material.
 

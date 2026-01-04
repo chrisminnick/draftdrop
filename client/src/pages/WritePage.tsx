@@ -6,6 +6,7 @@ import { Inbox } from '../components/Inbox';
 import { SceneSettingsModal } from '../components/SceneSettingsModal';
 import { type Scene } from '../db';
 import { useAuth } from '../contexts/AuthContext';
+import { UserMenu } from '../components/UserMenu';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -234,7 +235,7 @@ export function WritePage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#3b82f6',
+              color: '#1766A3',
               fontSize: 14,
               cursor: 'pointer',
               padding: 0,
@@ -253,7 +254,7 @@ export function WritePage() {
             onClick={() => setShowInbox(!showInbox)}
             style={{
               padding: '8px 20px',
-              background: showInbox ? '#3b82f6' : '#333',
+              background: showInbox ? '#1766A3' : '#333',
               color: '#fff',
               border: 'none',
               borderRadius: 8,
@@ -297,6 +298,7 @@ export function WritePage() {
           >
             🎮 Play
           </button>
+          <UserMenu />
         </div>
       </header>
 
@@ -318,7 +320,7 @@ export function WritePage() {
               style={{
                 width: '100%',
                 padding: '10px',
-                background: '#3b82f6',
+                background: '#1766A3',
                 color: '#fff',
                 border: 'none',
                 borderRadius: 8,
@@ -349,7 +351,7 @@ export function WritePage() {
                       activeSceneId === scene.id ? '#1a1a1a' : 'transparent',
                     border:
                       activeSceneId === scene.id
-                        ? '2px solid #3b82f6'
+                        ? '2px solid #1766A3'
                         : '2px solid transparent',
                     borderRadius: 8,
                     color: '#fff',

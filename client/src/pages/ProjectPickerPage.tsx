@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { type Project } from '../db';
 import { ProjectSettingsModal } from '../components/ProjectSettingsModal';
 import { useAuth } from '../contexts/AuthContext';
+import { UserMenu } from '../components/UserMenu';
+import logo from '../images/draftdrop-logo-cropped.png';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function ProjectPickerPage() {
   const navigate = useNavigate();
-  const { user, isAdmin, token } = useAuth();
+  const { token } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -125,67 +127,26 @@ export function ProjectPickerPage() {
         padding: '40px 20px',
       }}
     >
-      <div style={{ maxWidth: 800, margin: '0 auto' }}>
-        {/* User Menu */}
+      <div style={{ maxWidth: 800, margin: '0 auto', position: 'relative' }}>
+        {/* User Avatar Menu */}
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 12,
-            marginBottom: 24,
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            zIndex: 10,
           }}
         >
-          <button
-            onClick={() => navigate('/profile')}
-            style={{
-              padding: '8px 16px',
-              background: '#333',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 6,
-              cursor: 'pointer',
-              fontSize: 14,
-            }}
-          >
-            👤 {user?.name || user?.email}
-          </button>
-          {isAdmin && (
-            <button
-              onClick={() => navigate('/admin')}
-              style={{
-                padding: '8px 16px',
-                background: '#764ba2',
-                color: '#fff',
-                border: 'none',
-                borderRadius: 6,
-                cursor: 'pointer',
-                fontSize: 14,
-                fontWeight: 600,
-              }}
-            >
-              👑 Admin
-            </button>
-          )}
+          <UserMenu />
         </div>
 
         {/* Header */}
         <div style={{ marginBottom: 48, textAlign: 'center' }}>
-          <h1
-            style={{
-              fontSize: 48,
-              fontWeight: 700,
-              margin: 0,
-              marginBottom: 12,
-              background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            NovelToy
-          </h1>
-          <p style={{ fontSize: 18, opacity: 0.7, margin: 0 }}>
-            Writing as play
-          </p>
+          <img
+            src={logo}
+            alt="DraftDrop"
+            style={{ height: '80px', marginBottom: '16px' }}
+          />
         </div>
 
         {/* Error Message */}
@@ -210,7 +171,7 @@ export function ProjectPickerPage() {
           style={{
             width: '100%',
             padding: '24px',
-            background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
+            background: 'linear-gradient(135deg, #1766A3 0%, #FD5614 100%)',
             color: '#fff',
             border: 'none',
             borderRadius: 12,

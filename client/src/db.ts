@@ -47,14 +47,14 @@ export type Card = {
   createdAt: number;
 };
 
-class NovelToyDB extends Dexie {
+class DraftDropDB extends Dexie {
   projects!: Table<Project, string>;
   scenes!: Table<Scene, string>;
   cards!: Table<Card, string>;
   customWordPacks!: Table<CustomWordPack, string>;
 
   constructor() {
-    super('NovelToyDB');
+    super('DraftDropDB');
     this.version(1).stores({
       projects: 'id, updatedAt',
       scenes: 'id, projectId, updatedAt',
@@ -70,4 +70,4 @@ class NovelToyDB extends Dexie {
   }
 }
 
-export const db = new NovelToyDB();
+export const db = new DraftDropDB();

@@ -187,7 +187,7 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
             onClick={() => setFilter(f)}
             style={{
               padding: '6px 12px',
-              background: filter === f ? '#3b82f6' : '#1a1a1a',
+              background: filter === f ? '#1766A3' : '#1a1a1a',
               border: 'none',
               borderRadius: 6,
               color: '#fff',
@@ -236,7 +236,7 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundColor: scope === 'global' ? '#3b82f6' : '#555',
+                backgroundColor: scope === 'global' ? '#1766A3' : '#555',
                 borderRadius: 24,
                 transition: 'background-color 0.2s',
               }}
@@ -354,7 +354,7 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
                     style={{
                       flex: 1,
                       padding: '8px',
-                      background: '#3b82f6',
+                      background: '#1766A3',
                       border: 'none',
                       borderRadius: 6,
                       color: '#fff',

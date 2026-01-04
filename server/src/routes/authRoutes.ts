@@ -75,6 +75,7 @@ authRoutes.get('/me', requireAuth, async (req: AuthedRequest, res) => {
     email: user.email,
     name: user.name,
     role: user.role,
+    avatar: user.avatar,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   });
@@ -83,6 +84,7 @@ authRoutes.get('/me', requireAuth, async (req: AuthedRequest, res) => {
 authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
   const schema = z.object({
     name: z.string().optional(),
+    avatar: z.string().optional(),
     currentPassword: z.string().optional(),
     newPassword: z.string().min(8).optional(),
   });
@@ -90,13 +92,18 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
   if (!parsed.success)
     return res.status(400).json({ error: parsed.error.message });
 
-  const { name, currentPassword, newPassword } = parsed.data;
+  const { name, avatar, currentPassword, newPassword } = parsed.data;
   const user = await User.findById(req.userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   // Update name if provided
   if (name !== undefined) {
     user.name = name;
+  }
+
+  // Update avatar if provided
+  if (avatar !== undefined) {
+    user.avatar = avatar;
   }
 
   // Update password if both current and new are provided
@@ -114,6 +121,7 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
     email: user.email,
     name: user.name,
     role: user.role,
+    avatar: user.avatar,
   });
 });
 

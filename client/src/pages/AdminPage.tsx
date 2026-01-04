@@ -208,7 +208,7 @@ export function AdminPage() {
                 Total Users
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: '#667eea' }}
+                style={{ fontSize: '32px', fontWeight: 700, color: '#1766A3' }}
               >
                 {stats.totalUsers}
               </div>
@@ -246,7 +246,7 @@ export function AdminPage() {
                 Total Projects
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: '#10b981' }}
+                style={{ fontSize: '32px', fontWeight: 700, color: '#FD5614' }}
               >
                 {stats.totalProjects}
               </div>
@@ -369,7 +369,7 @@ export function AdminPage() {
                           borderRadius: '4px',
                           fontSize: '14px',
                           background:
-                            u.role === 'admin' ? '#764ba2' : '#667eea',
+                            u.role === 'admin' ? '#FD5614' : '#1766A3',
                           color: 'white',
                           cursor: u.id === user?.id ? 'not-allowed' : 'pointer',
                         }}

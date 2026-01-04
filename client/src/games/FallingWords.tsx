@@ -441,7 +441,7 @@ export function FallingWords({
                 top: `${progress * 100}%`,
                 padding: '12px 20px',
                 background: isMatching
-                  ? '#3b82f6'
+                  ? '#FD5614'
                   : word.type === 'special'
                   ? '#333'
                   : '#0d9488',
@@ -540,7 +540,7 @@ export function FallingWords({
             borderRadius: 12,
             fontSize: 20,
             fontWeight: 600,
-            border: '2px solid #3b82f6',
+            border: '2px solid #1766A3',
           }}
         >
           <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 4 }}>

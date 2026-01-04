@@ -4,7 +4,7 @@ Custom word packs allow you to customize the vocabulary that appears in the Fall
 
 ## Pre-Installed Word Packs
 
-NovelToy includes the following pre-installed word packs:
+DraftDrop includes the following pre-installed word packs:
 
 - **Fantasy**: Medieval fantasy worlds with magic and adventure
 - **Science Fiction**: Futuristic technology and space exploration

@@ -9,6 +9,7 @@ import {
   type CustomWordPack,
 } from '../customWordPacks';
 import { useAuth } from '../contexts/AuthContext';
+import { UserMenu } from '../components/UserMenu';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -131,7 +132,7 @@ export function PlayPage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#3b82f6',
+              color: '#1766A3',
               fontSize: 14,
               cursor: 'pointer',
               padding: 0,
@@ -145,21 +146,24 @@ export function PlayPage() {
             Play
           </h1>
         </div>
-        <button
-          onClick={() => navigate(`/project/${projectId}/write`)}
-          style={{
-            padding: '8px 20px',
-            background: '#333',
-            color: '#fff',
-            border: 'none',
-            borderRadius: 8,
-            cursor: 'pointer',
-            fontWeight: 600,
-            fontSize: 14,
-          }}
-        >
-          ✍️ Write
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <button
+            onClick={() => navigate(`/project/${projectId}/write`)}
+            style={{
+              padding: '8px 20px',
+              background: '#333',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
+            ✍️ Write
+          </button>
+          <UserMenu />
+        </div>
       </header>
 
       {/* Game */}

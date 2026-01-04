@@ -90,7 +90,7 @@ export function NewProjectPage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#3b82f6',
+              color: '#1766A3',
               fontSize: 14,
               cursor: 'pointer',
               padding: 0,
@@ -137,7 +137,7 @@ export function NewProjectPage() {
                 fontSize: 16,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = '#1766A3')}
               onBlur={(e) => (e.currentTarget.style.borderColor = '#333')}
             />
           </div>
@@ -170,7 +170,7 @@ export function NewProjectPage() {
                 fontSize: 16,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = '#1766A3')}
               onBlur={(e) => (e.currentTarget.style.borderColor = '#333')}
             />
           </div>
@@ -209,7 +209,7 @@ export function NewProjectPage() {
                       outline: 'none',
                     }}
                     onFocus={(e) =>
-                      (e.currentTarget.style.borderColor = '#3b82f6')
+                      (e.currentTarget.style.borderColor = '#1766A3')
                     }
                     onBlur={(e) => (e.currentTarget.style.borderColor = '#333')}
                   />
@@ -240,7 +240,7 @@ export function NewProjectPage() {
                 background: 'none',
                 border: '2px dashed #333',
                 borderRadius: 8,
-                color: '#3b82f6',
+                color: '#1766A3',
                 cursor: 'pointer',
                 fontSize: 14,
                 width: '100%',
@@ -265,7 +265,7 @@ export function NewProjectPage() {
               padding: '16px',
               background: creating
                 ? '#666'
-                : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
+                : 'linear-gradient(135deg, #1766A3 0%, #FD5614 100%)',
               color: '#fff',
               border: 'none',
               borderRadius: 8,

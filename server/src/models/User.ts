@@ -6,6 +6,7 @@ const UserSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     name: { type: String, default: '' },
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    avatar: { type: String, default: '👤' },
     resetToken: { type: String, default: null },
     resetTokenExpiry: { type: Date, default: null },
   },

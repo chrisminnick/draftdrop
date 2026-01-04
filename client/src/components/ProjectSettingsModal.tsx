@@ -218,7 +218,7 @@ export function ProjectSettingsModal({
                         flex: 1,
                         padding: '8px 12px',
                         background: '#0a0a0a',
-                        border: '1px solid #3b82f6',
+                        border: '1px solid #1766A3',
                         borderRadius: 6,
                         color: '#fff',
                         fontSize: 14,
@@ -228,7 +228,7 @@ export function ProjectSettingsModal({
                       onClick={handleSaveCharacter}
                       style={{
                         padding: '8px 12px',
-                        background: '#3b82f6',
+                        background: '#1766A3',
                         color: '#fff',
                         border: 'none',
                         borderRadius: 6,
@@ -334,7 +334,7 @@ export function ProjectSettingsModal({
               onClick={handleAddCharacter}
               style={{
                 padding: '8px 16px',
-                background: '#3b82f6',
+                background: '#1766A3',
                 color: '#fff',
                 border: 'none',
                 borderRadius: 6,
@@ -360,7 +360,7 @@ export function ProjectSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#3b82f6',
+              background: '#1766A3',
               color: '#fff',
               border: 'none',
               borderRadius: 8,
@@ -376,7 +376,7 @@ export function ProjectSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#333',
+              background: '#1766A3',
               color: '#fff',
               border: 'none',
               borderRadius: 8,

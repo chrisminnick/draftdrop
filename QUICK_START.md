@@ -1,8 +1,8 @@
-# NovelToy - Quick Start Guide
+# DraftDrop - Quick Start Guide
 
 ## Overview
 
-NovelToy is a "Guitar Hero for writing novels" - a playful tool that generates real draft material through mini-games.
+DraftDrop is a "Guitar Hero for writing novels" - a playful tool that generates real draft material through mini-games.
 
 ## The Workflow (5-second card insertion!)
 
@@ -207,7 +207,7 @@ NovelToy is a "Guitar Hero for writing novels" - a playful tool that generates r
 
 > **You can't edit what doesn't exist.** > **Writing anything is better than writing nothing.** > **Make it easy to generate raw material, then fix it later.**
 
-NovelToy is designed to:
+DraftDrop is designed to:
 
 - Make writing **fun** (not work)
 - Generate **real output** (not just practice)

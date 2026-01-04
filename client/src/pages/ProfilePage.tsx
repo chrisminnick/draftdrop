@@ -2,9 +2,53 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
+const BUILT_IN_AVATARS = [
+  '👤',
+  '😀',
+  '😎',
+  '🤓',
+  '🧑‍💻',
+  '👨‍💻',
+  '👩‍💻',
+  '🧙',
+  '🧙‍♂️',
+  '🧙‍♀️',
+  '🦸',
+  '🦸‍♂️',
+  '🦸‍♀️',
+  '🥷',
+  '👨‍🎨',
+  '👩‍🎨',
+  '👨‍🚀',
+  '👩‍🚀',
+  '🐱',
+  '🐶',
+  '🦊',
+  '🐼',
+  '🐨',
+  '🦁',
+  '🐯',
+  '🦄',
+  '🐉',
+  '🦖',
+  '🤖',
+  '👽',
+  '🎭',
+  '🎨',
+  '📚',
+  '✨',
+  '🌟',
+  '⚡',
+  '🔥',
+  '💎',
+  '🎯',
+  '🚀',
+];
+
 export function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
   const [name, setName] = useState(user?.name || '');
+  const [avatar, setAvatar] = useState(user?.avatar || '👤');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -43,12 +87,17 @@ export function ProfilePage() {
     try {
       const updateData: {
         name?: string;
+        avatar?: string;
         currentPassword?: string;
         newPassword?: string;
       } = {};
 
       if (name !== user?.name) {
         updateData.name = name;
+      }
+
+      if (avatar !== user?.avatar) {
+        updateData.avatar = avatar;
       }
 
       if (currentPassword && newPassword) {
@@ -216,6 +265,95 @@ export function ProfilePage() {
               />
             </div>
 
+            <div style={{ marginBottom: '20px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                }}
+              >
+                Avatar
+              </label>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 16,
+                  marginBottom: 12,
+                }}
+              >
+                <div
+                  style={{
+                    width: 64,
+                    height: 64,
+                    borderRadius: '50%',
+                    border: '2px solid #1766A3',
+                    background: '#f5f5f5',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 32,
+                  }}
+                >
+                  {avatar}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, color: '#666', marginBottom: 8 }}>
+                    Select an icon or enter any emoji
+                  </div>
+                  <input
+                    type="text"
+                    value={avatar}
+                    onChange={(e) => setAvatar(e.target.value)}
+                    placeholder="Enter emoji"
+                    maxLength={2}
+                    style={{
+                      width: '100px',
+                      padding: '8px',
+                      border: '1px solid #ddd',
+                      borderRadius: '6px',
+                      fontSize: '24px',
+                      textAlign: 'center',
+                    }}
+                  />
+                </div>
+              </div>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))',
+                  gap: 8,
+                }}
+              >
+                {BUILT_IN_AVATARS.map((icon) => (
+                  <button
+                    key={icon}
+                    type="button"
+                    onClick={() => setAvatar(icon)}
+                    style={{
+                      width: 48,
+                      height: 48,
+                      border:
+                        avatar === icon
+                          ? '2px solid #3b82f6'
+                          : '1px solid #ddd',
+                      borderRadius: 8,
+                      background: avatar === icon ? '#eff6ff' : 'white',
+                      fontSize: 24,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {icon}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <h3
               style={{
                 fontSize: '16px',
@@ -314,7 +452,7 @@ export function ProfilePage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                background: loading ? '#999' : '#667eea',
+                background: loading ? '#999' : '#1766A3',
                 color: 'white',
                 border: 'none',
                 borderRadius: '6px',

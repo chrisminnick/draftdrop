@@ -52,7 +52,7 @@ export function ResetPasswordPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        background: 'linear-gradient(135deg, #1766A3 0%, #FD5614 100%)',
       }}
     >
       <div

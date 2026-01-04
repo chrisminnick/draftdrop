@@ -83,7 +83,7 @@ export function Editor({ content, onChange }: EditorProps) {
           onClick={() => editor.chain().focus().toggleBold().run()}
           style={{
             padding: '6px 12px',
-            background: editor.isActive('bold') ? '#3b82f6' : '#333',
+            background: editor.isActive('bold') ? '#1766A3' : '#333',
             color: '#fff',
             border: 'none',
             borderRadius: 6,
@@ -97,7 +97,7 @@ export function Editor({ content, onChange }: EditorProps) {
           onClick={() => editor.chain().focus().toggleItalic().run()}
           style={{
             padding: '6px 12px',
-            background: editor.isActive('italic') ? '#3b82f6' : '#333',
+            background: editor.isActive('italic') ? '#1766A3' : '#333',
             color: '#fff',
             border: 'none',
             borderRadius: 6,

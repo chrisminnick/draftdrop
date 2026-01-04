@@ -213,7 +213,7 @@ export function SceneSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#3b82f6',
+              background: '#1766A3',
               color: '#fff',
               border: 'none',
               borderRadius: 8,

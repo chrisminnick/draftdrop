@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import logo from '../images/draftdrop-logo-cropped.png';
 
 export function SignupPage() {
   const [email, setEmail] = useState('');
@@ -45,7 +46,7 @@ export function SignupPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        background: 'linear-gradient(135deg, #1766A3 0%, #FD5614 100%)',
       }}
     >
       <div
@@ -58,11 +59,14 @@ export function SignupPage() {
           maxWidth: '400px',
         }}
       >
+        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          <img src={logo} alt="DraftDrop" style={{ height: '60px' }} />
+        </div>
         <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700 }}>
           Create Account
         </h1>
         <p style={{ marginBottom: '32px', color: '#666', fontSize: '14px' }}>
-          Start your writing journey with NovelToy
+          Start your writing journey with DraftDrop
         </p>
 
         {error && (
@@ -198,7 +202,7 @@ export function SignupPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? '#999' : '#667eea',
+              background: loading ? '#999' : '#1766A3',
               color: 'white',
               border: 'none',
               borderRadius: '6px',
@@ -217,7 +221,7 @@ export function SignupPage() {
           <Link
             to="/login"
             style={{
-              color: '#667eea',
+              color: '#1766A3',
               textDecoration: 'none',
               fontWeight: 600,
             }}

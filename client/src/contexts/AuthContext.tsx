@@ -13,6 +13,7 @@ export interface User {
   email: string;
   name: string;
   role: 'user' | 'admin';
+  avatar?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -26,6 +27,7 @@ interface AuthContextType {
   logout: () => void;
   updateProfile: (data: {
     name?: string;
+    avatar?: string;
     currentPassword?: string;
     newPassword?: string;
   }) => Promise<void>;
@@ -125,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = async (data: {
     name?: string;
+    avatar?: string;
     currentPassword?: string;
     newPassword?: string;
   }) => {
