@@ -1,31 +1,19 @@
 version: 1
-applications:
-  - appRoot: /
-    frontend:
-      phases:
-        preBuild:
-          commands:
-            - npm ci
-        build:
-          commands:
-            - npm run build --workspace client
-      artifacts:
-        baseDirectory: client/dist
-        files:
-          - '**/*'
-      cache:
-        paths:
-          - node_modules/**/*
-          - client/node_modules/**/*
-    backend:
-      phases:
-        preBuild:
-          commands:
-            - npm ci
-        build:
-          commands:
-            - npm run build --workspace server
-      artifacts:
-        baseDirectory: server/dist
-        files:
-          - '**/*'
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm run build --workspace client
+        - npm run build --workspace server
+  artifacts:
+    baseDirectory: /
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - client/node_modules/**/*
+      - server/node_modules/**/*
