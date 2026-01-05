@@ -35,7 +35,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 await connectDb();
-app.listen(env.PORT, () => {
+app.listen(env.PORT, '0.0.0.0', () => {
   // eslint-disable-next-line no-console
-  console.log(`Server listening on http://localhost:${env.PORT}`);
+  console.log(`Server listening on http://0.0.0.0:${env.PORT}`);
 });
