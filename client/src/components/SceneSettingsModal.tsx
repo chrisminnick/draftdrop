@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { type Scene } from '../db';
+import { useTheme } from '../contexts/ThemeContext';
 
 type SceneSettingsModalProps = {
   scene: Scene;
@@ -14,6 +15,7 @@ export function SceneSettingsModal({
   onDelete,
   onClose,
 }: SceneSettingsModalProps) {
+  const { theme } = useTheme();
   const [title, setTitle] = useState(scene.title || '');
   const [characters, setCharacters] = useState(
     scene.tags.characters.join(', ')
@@ -58,7 +60,7 @@ export function SceneSettingsModal({
         left: 0,
         right: 0,
         bottom: 0,
-        background: 'rgba(0, 0, 0, 0.8)',
+        background: theme.colors.overlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -68,12 +70,12 @@ export function SceneSettingsModal({
     >
       <div
         style={{
-          background: '#1a1a1a',
+          background: theme.colors.background,
           borderRadius: 12,
           padding: 32,
           width: '90%',
           maxWidth: 500,
-          border: '1px solid #333',
+          border: `1px solid ${theme.colors.border}`,
           maxHeight: '90vh',
           overflowY: 'auto',
         }}
@@ -85,7 +87,7 @@ export function SceneSettingsModal({
             marginBottom: 24,
             fontSize: 24,
             fontWeight: 700,
-            color: '#fff',
+            color: theme.colors.text,
           }}
         >
           Scene Settings
@@ -98,7 +100,7 @@ export function SceneSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Scene Title
@@ -111,10 +113,10 @@ export function SceneSettingsModal({
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0a0a0a',
-              border: '1px solid #333',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 8,
-              color: '#fff',
+              color: theme.colors.text,
               fontSize: 16,
             }}
           />
@@ -127,7 +129,7 @@ export function SceneSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Characters
@@ -140,10 +142,10 @@ export function SceneSettingsModal({
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0a0a0a',
-              border: '1px solid #333',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 8,
-              color: '#fff',
+              color: theme.colors.text,
               fontSize: 16,
             }}
           />
@@ -156,7 +158,7 @@ export function SceneSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Locations
@@ -169,10 +171,10 @@ export function SceneSettingsModal({
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0a0a0a',
-              border: '1px solid #333',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 8,
-              color: '#fff',
+              color: theme.colors.text,
               fontSize: 16,
             }}
           />
@@ -185,7 +187,7 @@ export function SceneSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Tones
@@ -198,10 +200,10 @@ export function SceneSettingsModal({
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0a0a0a',
-              border: '1px solid #333',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 8,
-              color: '#fff',
+              color: theme.colors.text,
               fontSize: 16,
             }}
           />
@@ -213,8 +215,8 @@ export function SceneSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#1766A3',
-              color: '#fff',
+              background: theme.colors.primary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               fontSize: 16,
@@ -229,8 +231,8 @@ export function SceneSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#333',
-              color: '#fff',
+              background: theme.colors.border,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               fontSize: 16,
@@ -244,7 +246,7 @@ export function SceneSettingsModal({
 
         <div
           style={{
-            borderTop: '1px solid #333',
+            borderTop: `1px solid ${theme.colors.border}`,
             paddingTop: 24,
           }}
         >
@@ -264,7 +266,7 @@ export function SceneSettingsModal({
               margin: 0,
               marginBottom: 16,
               fontSize: 14,
-              color: '#999',
+              color: theme.colors.textSecondary,
             }}
           >
             Deleting this scene will permanently remove it and all its content.
@@ -293,7 +295,7 @@ export function SceneSettingsModal({
                 style={{
                   padding: '12px 20px',
                   background: '#ef4444',
-                  color: '#fff',
+                  color: theme.colors.text,
                   border: 'none',
                   borderRadius: 8,
                   fontSize: 14,
@@ -307,8 +309,8 @@ export function SceneSettingsModal({
                 onClick={() => setConfirmDelete(false)}
                 style={{
                   padding: '12px 20px',
-                  background: '#333',
-                  color: '#fff',
+                  background: theme.colors.border,
+                  color: theme.colors.text,
                   border: 'none',
                   borderRadius: 8,
                   fontSize: 14,

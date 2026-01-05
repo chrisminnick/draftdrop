@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
@@ -23,6 +24,7 @@ interface Stats {
 
 export function AdminPage() {
   const { user, token, isAdmin } = useAuth();
+  const { theme } = useTheme();
   const [users, setUsers] = useState<User[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -128,6 +130,8 @@ export function AdminPage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          background: theme.background,
+          color: theme.text,
         }}
       >
         <div>Loading...</div>
@@ -139,7 +143,7 @@ export function AdminPage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#f5f5f5',
+        background: theme.background,
         padding: '40px 20px',
       }}
     >
@@ -152,15 +156,15 @@ export function AdminPage() {
             alignItems: 'center',
           }}
         >
-          <h1 style={{ fontSize: '32px', fontWeight: 700 }}>
+          <h1 style={{ fontSize: '32px', fontWeight: 700, color: theme.text }}>
             👑 Admin Dashboard
           </h1>
           <button
             onClick={() => navigate('/')}
             style={{
               padding: '8px 16px',
-              background: '#666',
-              color: 'white',
+              background: theme.textMuted,
+              color: theme.background,
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',
@@ -175,8 +179,8 @@ export function AdminPage() {
             style={{
               padding: '16px',
               marginBottom: '24px',
-              background: '#fee',
-              color: '#c00',
+              background: theme.error + '20',
+              color: theme.error,
               borderRadius: '8px',
             }}
           >
@@ -196,76 +200,76 @@ export function AdminPage() {
           >
             <div
               style={{
-                background: 'white',
+                background: theme.surface,
                 padding: '24px',
                 borderRadius: '12px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
               }}
             >
               <div
-                style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}
+                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
               >
                 Total Users
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: '#1766A3' }}
+                style={{ fontSize: '32px', fontWeight: 700, color: theme.primary }}
               >
                 {stats.totalUsers}
               </div>
             </div>
             <div
               style={{
-                background: 'white',
+                background: theme.surface,
                 padding: '24px',
                 borderRadius: '12px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
               }}
             >
               <div
-                style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}
+                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
               >
                 Admins
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: '#764ba2' }}
+                style={{ fontSize: '32px', fontWeight: 700, color: theme.secondary }}
               >
                 {stats.totalAdmins}
               </div>
             </div>
             <div
               style={{
-                background: 'white',
+                background: theme.surface,
                 padding: '24px',
                 borderRadius: '12px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
               }}
             >
               <div
-                style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}
+                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
               >
                 Total Projects
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: '#FD5614' }}
+                style={{ fontSize: '32px', fontWeight: 700, color: theme.accent }}
               >
                 {stats.totalProjects}
               </div>
             </div>
             <div
               style={{
-                background: 'white',
+                background: theme.surface,
                 padding: '24px',
                 borderRadius: '12px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
               }}
             >
               <div
-                style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}
+                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
               >
                 New (30 days)
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: '#f59e0b' }}
+                style={{ fontSize: '32px', fontWeight: 700, color: theme.warning }}
               >
                 {stats.recentUsers}
               </div>
@@ -276,14 +280,14 @@ export function AdminPage() {
         {/* Users Table */}
         <div
           style={{
-            background: 'white',
+            background: theme.surface,
             borderRadius: '12px',
             padding: '24px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
           }}
         >
           <h2
-            style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}
+            style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px', color: theme.text }}
           >
             All Users
           </h2>
@@ -291,14 +295,13 @@ export function AdminPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ borderBottom: '2px solid #eee' }}>
+                <tr style={{ borderBottom: `2px solid ${theme.border}` }}>
                   <th
                     style={{
                       padding: '12px',
                       textAlign: 'left',
                       fontSize: '14px',
-                      fontWeight: 600,
-                    }}
+                      fontWeight: 600,                      color: theme.text,                    }}
                   >
                     Email
                   </th>
@@ -308,6 +311,7 @@ export function AdminPage() {
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
+                      color: theme.text,
                     }}
                   >
                     Name
@@ -318,6 +322,7 @@ export function AdminPage() {
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
+                      color: theme.text,
                     }}
                   >
                     Role
@@ -328,6 +333,7 @@ export function AdminPage() {
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
+                      color: theme.text,
                     }}
                   >
                     Joined
@@ -338,6 +344,7 @@ export function AdminPage() {
                       textAlign: 'right',
                       fontSize: '14px',
                       fontWeight: 600,
+                      color: theme.text,
                     }}
                   >
                     Actions
@@ -346,11 +353,11 @@ export function AdminPage() {
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u.id} style={{ borderBottom: '1px solid #f5f5f5' }}>
-                    <td style={{ padding: '12px', fontSize: '14px' }}>
+                  <tr key={u.id} style={{ borderBottom: `1px solid ${theme.border}` }}>
+                    <td style={{ padding: '12px', fontSize: '14px', color: theme.text }}>
                       {u.email}
                     </td>
-                    <td style={{ padding: '12px', fontSize: '14px' }}>
+                    <td style={{ padding: '12px', fontSize: '14px', color: theme.text }}>
                       {u.name || '—'}
                     </td>
                     <td style={{ padding: '12px', fontSize: '14px' }}>
@@ -365,12 +372,12 @@ export function AdminPage() {
                         disabled={u.id === user?.id}
                         style={{
                           padding: '4px 8px',
-                          border: '1px solid #ddd',
+                          border: `1px solid ${theme.border}`,
                           borderRadius: '4px',
                           fontSize: '14px',
                           background:
-                            u.role === 'admin' ? '#FD5614' : '#1766A3',
-                          color: 'white',
+                            u.role === 'admin' ? theme.accent : theme.primary,
+                          color: theme.surface,
                           cursor: u.id === user?.id ? 'not-allowed' : 'pointer',
                         }}
                       >
@@ -378,7 +385,7 @@ export function AdminPage() {
                         <option value="admin">Admin</option>
                       </select>
                     </td>
-                    <td style={{ padding: '12px', fontSize: '14px' }}>
+                    <td style={{ padding: '12px', fontSize: '14px', color: theme.text }}>
                       {new Date(u.createdAt).toLocaleDateString()}
                     </td>
                     <td style={{ padding: '12px', textAlign: 'right' }}>
@@ -387,8 +394,8 @@ export function AdminPage() {
                         disabled={u.id === user?.id}
                         style={{
                           padding: '6px 12px',
-                          background: u.id === user?.id ? '#ccc' : '#ef4444',
-                          color: 'white',
+                          background: u.id === user?.id ? theme.textMuted : theme.error,
+                          color: theme.surface,
                           border: 'none',
                           borderRadius: '4px',
                           fontSize: '12px',

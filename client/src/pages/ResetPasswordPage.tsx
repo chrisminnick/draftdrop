@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -11,6 +12,7 @@ export function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const { resetPassword } = useAuth();
   const navigate = useNavigate();
+  const { theme } = useTheme();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,23 +54,23 @@ export function ResetPasswordPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#1766A3',
+        background: theme.colors.primary,
       }}
     >
       <div
         style={{
-          background: 'white',
+          background: theme.colors.backgroundSecondary,
           padding: '40px',
           borderRadius: '12px',
-          boxShadow: '0 10px 40px rgba(0,0,0,0.2)',
+          boxShadow: `0 10px 40px ${theme.colors.overlay}`,
           width: '100%',
           maxWidth: '400px',
         }}
       >
-        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700 }}>
+        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700, color: theme.colors.text }}>
           Set New Password
         </h1>
-        <p style={{ marginBottom: '32px', color: '#666', fontSize: '14px' }}>
+        <p style={{ marginBottom: '32px', color: theme.colors.textSecondary, fontSize: '14px' }}>
           Choose a strong password for your account
         </p>
 
@@ -77,8 +79,8 @@ export function ResetPasswordPage() {
             style={{
               padding: '12px',
               marginBottom: '20px',
-              background: '#fee',
-              color: '#c00',
+              background: theme.colors.errorBackground,
+              color: theme.colors.error,
               borderRadius: '6px',
               fontSize: '14px',
             }}
@@ -95,6 +97,7 @@ export function ResetPasswordPage() {
                 marginBottom: '8px',
                 fontWeight: 600,
                 fontSize: '14px',
+                color: theme.colors.text,
               }}
             >
               New Password
@@ -108,10 +111,12 @@ export function ResetPasswordPage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                border: '1px solid #ddd',
+                border: `1px solid ${theme.colors.border}`,
                 borderRadius: '6px',
                 fontSize: '14px',
                 boxSizing: 'border-box',
+                background: theme.colors.background,
+                color: theme.colors.text,
               }}
             />
           </div>
@@ -123,6 +128,7 @@ export function ResetPasswordPage() {
                 marginBottom: '8px',
                 fontWeight: 600,
                 fontSize: '14px',
+                color: theme.colors.text,
               }}
             >
               Confirm Password
@@ -136,10 +142,12 @@ export function ResetPasswordPage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                border: '1px solid #ddd',
+                border: `1px solid ${theme.colors.border}`,
                 borderRadius: '6px',
                 fontSize: '14px',
                 boxSizing: 'border-box',
+                background: theme.colors.background,
+                color: theme.colors.text,
               }}
             />
           </div>
@@ -150,8 +158,8 @@ export function ResetPasswordPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? '#999' : '#667eea',
-              color: 'white',
+              background: loading ? theme.colors.textSecondary : theme.colors.primary,
+              color: theme.colors.backgroundSecondary,
               border: 'none',
               borderRadius: '6px',
               fontSize: '16px',

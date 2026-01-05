@@ -5,6 +5,7 @@ import {
 } from '../customWordPacks';
 import { db } from '../db';
 import { id } from '../utils/id';
+import { useTheme } from '../contexts/ThemeContext';
 
 type WordPackSelectorProps = {
   selectedPacks: string[];
@@ -15,6 +16,7 @@ export function WordPackSelector({
   selectedPacks,
   onChange,
 }: WordPackSelectorProps) {
+  const { theme } = useTheme();
   const [customPacks, setCustomPacks] = useState<CustomWordPack[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -100,7 +102,7 @@ export function WordPackSelector({
             marginBottom: 4,
             fontWeight: 600,
             fontSize: 14,
-            color: '#fff',
+            color: theme.colors.text,
           }}
         >
           Word Packs
@@ -110,8 +112,8 @@ export function WordPackSelector({
           onClick={() => fileInputRef.current?.click()}
           style={{
             padding: '6px 12px',
-            background: '#1766A3',
-            color: '#fff',
+            background: theme.primary,
+            color: theme.buttonText,
             border: 'none',
             borderRadius: 6,
             cursor: 'pointer',
@@ -135,7 +137,7 @@ export function WordPackSelector({
           fontSize: 12,
           opacity: 0.7,
           marginBottom: 12,
-          color: '#999',
+          color: theme.textSecondary,
         }}
       >
         Select word packs to customize the vocabulary in your game
@@ -149,9 +151,9 @@ export function WordPackSelector({
           maxHeight: 300,
           overflowY: 'auto',
           padding: 12,
-          background: '#0a0a0a',
+          background: theme.cardBackground,
           borderRadius: 8,
-          border: '1px solid #333',
+          border: `1px solid ${theme.border}`,
         }}
       >
         {allPacks.map((pack) => (
@@ -163,11 +165,11 @@ export function WordPackSelector({
               gap: 8,
               padding: 12,
               background: selectedPacks.includes(pack.id)
-                ? '#1e3a5f'
-                : '#1a1a1a',
+                ? theme.primaryDark
+                : theme.background,
               border: selectedPacks.includes(pack.id)
-                ? '2px solid #1766A3'
-                : '1px solid #333',
+                ? `2px solid ${theme.primary}`
+                : `1px solid ${theme.border}`,
               borderRadius: 6,
               cursor: 'pointer',
               transition: 'all 0.2s',
@@ -185,7 +187,7 @@ export function WordPackSelector({
                   fontWeight: 600,
                   fontSize: 13,
                   marginBottom: 4,
-                  color: '#fff',
+                  color: theme.text,
                 }}
               >
                 {pack.name}
@@ -194,7 +196,7 @@ export function WordPackSelector({
                     style={{
                       marginLeft: 6,
                       fontSize: 10,
-                      color: '#818cf8',
+                      color: theme.accent,
                       fontWeight: 500,
                     }}
                   >
@@ -207,7 +209,7 @@ export function WordPackSelector({
                   fontSize: 11,
                   opacity: 0.7,
                   lineHeight: 1.4,
-                  color: '#999',
+                  color: theme.textSecondary,
                 }}
               >
                 {pack.description}

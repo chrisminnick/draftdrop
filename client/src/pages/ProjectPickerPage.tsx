@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { type Project } from '../db';
 import { ProjectSettingsModal } from '../components/ProjectSettingsModal';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { UserMenu } from '../components/UserMenu';
 import logo from '../images/draftdrop-logo-cropped.png';
 
@@ -11,6 +12,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 export function ProjectPickerPage() {
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { theme } = useTheme();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -109,8 +111,8 @@ export function ProjectPickerPage() {
           alignItems: 'center',
           justifyContent: 'center',
           height: '100vh',
-          background: '#0a0a0a',
-          color: '#fff',
+          background: theme.colors.background,
+          color: theme.colors.text,
         }}
       >
         Loading...
@@ -122,8 +124,8 @@ export function ProjectPickerPage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#0a0a0a',
-        color: '#fff',
+        background: theme.colors.background,
+        color: theme.colors.text,
         padding: '40px 20px',
       }}
     >
@@ -155,8 +157,8 @@ export function ProjectPickerPage() {
             style={{
               padding: '16px',
               marginBottom: '24px',
-              background: '#fee',
-              color: '#c00',
+              background: theme.colors.errorBackground,
+              color: theme.colors.error,
               borderRadius: '8px',
               textAlign: 'center',
             }}
@@ -171,8 +173,8 @@ export function ProjectPickerPage() {
           style={{
             width: '100%',
             padding: '24px',
-            background: '#1766A3',
-            color: '#fff',
+            background: theme.colors.primary,
+            color: theme.colors.text,
             border: 'none',
             borderRadius: 12,
             fontSize: 18,
@@ -183,7 +185,14 @@ export function ProjectPickerPage() {
             alignItems: 'center',
             justifyContent: 'center',
             gap: 12,
+            transition: 'background-color 0.2s',
           }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.background = theme.colors.primaryHover)
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.background = theme.colors.primary)
+          }
         >
           <span style={{ fontSize: 24 }}>+</span>
           New Project
@@ -194,7 +203,7 @@ export function ProjectPickerPage() {
           <div>
             <h2
               style={{
-                fontSize: 14,
+                color: theme.colors.textSecondary,
                 textTransform: 'uppercase',
                 letterSpacing: 1,
                 opacity: 0.6,
@@ -210,10 +219,10 @@ export function ProjectPickerPage() {
                   style={{
                     position: 'relative',
                     padding: '20px 24px',
-                    background: '#1a1a1a',
-                    border: '2px solid #333',
+                    background: theme.colors.backgroundSecondary,
+                    border: `2px solid ${theme.colors.border}`,
                     borderRadius: 12,
-                    color: '#fff',
+                    color: theme.colors.text,
                     transition: 'all 0.2s',
                   }}
                 >
@@ -223,7 +232,7 @@ export function ProjectPickerPage() {
                       width: '100%',
                       background: 'none',
                       border: 'none',
-                      color: '#fff',
+                      color: theme.colors.text,
                       textAlign: 'left',
                       cursor: 'pointer',
                       padding: 0,
@@ -238,7 +247,7 @@ export function ProjectPickerPage() {
                     <div
                       style={{
                         fontSize: 14,
-                        opacity: 0.6,
+                        color: theme.colors.textSecondary,
                         display: 'flex',
                         gap: 16,
                       }}
@@ -247,7 +256,13 @@ export function ProjectPickerPage() {
                       <span>{project.cast.length} characters</span>
                       <span>{project.sceneOrder.length} scenes</span>
                     </div>
-                    <div style={{ fontSize: 12, opacity: 0.4, marginTop: 8 }}>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: theme.colors.textTertiary,
+                        marginTop: 8,
+                      }}
+                    >
                       Last updated:{' '}
                       {new Date(project.updatedAt).toLocaleDateString()}
                     </div>
@@ -263,7 +278,7 @@ export function ProjectPickerPage() {
                       right: '16px',
                       background: 'none',
                       border: 'none',
-                      color: '#999',
+                      color: theme.colors.textSecondary,
                       fontSize: 20,
                       cursor: 'pointer',
                       padding: '4px',
@@ -281,7 +296,7 @@ export function ProjectPickerPage() {
             style={{
               textAlign: 'center',
               padding: '60px 20px',
-              opacity: 0.5,
+              color: theme.colors.textSecondary,
             }}
           >
             <p style={{ fontSize: 18, marginBottom: 8 }}>No projects yet</p>

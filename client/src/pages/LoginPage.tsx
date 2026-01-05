@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import logo from '../images/draftdrop-logo-cropped.png';
 
 export function LoginPage() {
@@ -9,6 +10,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { theme } = useTheme();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,15 +35,15 @@ export function LoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#1766A3',
+        background: theme.colors.primary,
       }}
     >
       <div
         style={{
-          background: 'white',
+          background: theme.colors.backgroundSecondary,
           padding: '40px',
           borderRadius: '12px',
-          boxShadow: '0 10px 40px rgba(0,0,0,0.2)',
+          boxShadow: `0 10px 40px ${theme.colors.overlay}`,
           width: '100%',
           maxWidth: '400px',
         }}
@@ -49,10 +51,10 @@ export function LoginPage() {
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <img src={logo} alt="DraftDrop" style={{ height: '60px' }} />
         </div>
-        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700 }}>
+        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700, color: theme.colors.text }}>
           Welcome Back
         </h1>
-        <p style={{ marginBottom: '32px', color: '#666', fontSize: '14px' }}>
+        <p style={{ marginBottom: '32px', color: theme.colors.textSecondary, fontSize: '14px' }}>
           Sign in to continue to DraftDrop
         </p>
 
@@ -61,8 +63,8 @@ export function LoginPage() {
             style={{
               padding: '12px',
               marginBottom: '20px',
-              background: '#fee',
-              color: '#c00',
+              background: theme.colors.errorBackground,
+              color: theme.colors.error,
               borderRadius: '6px',
               fontSize: '14px',
             }}
@@ -79,6 +81,7 @@ export function LoginPage() {
                 marginBottom: '8px',
                 fontWeight: 600,
                 fontSize: '14px',
+                color: theme.colors.text,
               }}
             >
               Email
@@ -92,10 +95,12 @@ export function LoginPage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                border: '1px solid #ddd',
+                border: `1px solid ${theme.colors.border}`,
                 borderRadius: '6px',
                 fontSize: '14px',
                 boxSizing: 'border-box',
+                background: theme.colors.background,
+                color: theme.colors.text,
               }}
             />
           </div>
@@ -107,6 +112,7 @@ export function LoginPage() {
                 marginBottom: '8px',
                 fontWeight: 600,
                 fontSize: '14px',
+                color: theme.colors.text,
               }}
             >
               Password
@@ -120,10 +126,12 @@ export function LoginPage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                border: '1px solid #ddd',
+                border: `1px solid ${theme.colors.border}`,
                 borderRadius: '6px',
                 fontSize: '14px',
                 boxSizing: 'border-box',
+                background: theme.colors.background,
+                color: theme.colors.text,
               }}
             />
           </div>
@@ -134,8 +142,8 @@ export function LoginPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? '#999' : '#1766A3',
-              color: 'white',
+              background: loading ? theme.colors.textSecondary : theme.colors.primary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: '6px',
               fontSize: '16px',
@@ -151,16 +159,16 @@ export function LoginPage() {
         <div style={{ textAlign: 'center', fontSize: '14px' }}>
           <Link
             to="/forgot-password"
-            style={{ color: '#1766A3', textDecoration: 'none' }}
+            style={{ color: theme.colors.primary, textDecoration: 'none' }}
           >
             Forgot password?
           </Link>
-          <div style={{ marginTop: '16px', color: '#666' }}>
+          <div style={{ marginTop: '16px', color: theme.colors.textSecondary }}>
             Don't have an account?{' '}
             <Link
               to="/signup"
               style={{
-                color: '#1766A3',
+                color: theme.colors.primary,
                 textDecoration: 'none',
                 fontWeight: 600,
               }}

@@ -9,6 +9,7 @@ import {
   type CustomWordPack,
 } from '../customWordPacks';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { UserMenu } from '../components/UserMenu';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
@@ -17,6 +18,7 @@ export function PlayPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { theme } = useTheme();
   const { loadProjectData, projects, scenes } = useAppStore();
   const [loading, setLoading] = useState(true);
   const [wordPacks, setWordPacks] = useState<CustomWordPack[]>([]);
@@ -97,8 +99,8 @@ export function PlayPage() {
           alignItems: 'center',
           justifyContent: 'center',
           height: '100vh',
-          background: '#0a0a0a',
-          color: '#fff',
+          background: theme.colors.background,
+          color: theme.colors.text,
         }}
       >
         Loading...
@@ -112,18 +114,18 @@ export function PlayPage() {
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0a0a0a',
+        background: theme.colors.background,
       }}
     >
       {/* Header */}
       <header
         style={{
           padding: '16px 24px',
-          borderBottom: '1px solid #333',
+          borderBottom: `1px solid ${theme.colors.border}`,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          background: '#0a0a0a',
+          background: theme.colors.background,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -132,7 +134,7 @@ export function PlayPage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#1766A3',
+              color: theme.colors.primary,
               fontSize: 14,
               cursor: 'pointer',
               padding: 0,
@@ -141,7 +143,12 @@ export function PlayPage() {
             ← Projects
           </button>
           <h1
-            style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#fff' }}
+            style={{
+              margin: 0,
+              fontSize: 24,
+              fontWeight: 700,
+              color: theme.colors.text,
+            }}
           >
             Play
           </h1>
@@ -151,8 +158,8 @@ export function PlayPage() {
             onClick={() => navigate(`/project/${projectId}/write`)}
             style={{
               padding: '8px 20px',
-              background: '#333',
-              color: '#fff',
+              background: theme.colors.backgroundTertiary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',

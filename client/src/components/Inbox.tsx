@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppStore } from '../store';
 import { useAuth } from '../contexts/AuthContext';
 import { useParams } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -35,6 +36,7 @@ export function Inbox({
   const { projectId } = useParams<{ projectId: string }>();
   const { token } = useAuth();
   const { appendCardToScene } = useAppStore();
+  const { theme } = useTheme();
   const [filter, setFilter] = useState<'all' | 'pinned' | 'unused' | 'used'>(
     'unused'
   );
@@ -194,8 +196,8 @@ export function Inbox({
     <div
       style={{
         width: 400,
-        background: '#0a0a0a',
-        borderLeft: '1px solid #333',
+        background: theme.colors.background,
+        borderLeft: `1px solid ${theme.colors.border}`,
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
@@ -205,13 +207,13 @@ export function Inbox({
       <div
         style={{
           padding: '16px',
-          borderBottom: '1px solid #333',
+          borderBottom: `1px solid ${theme.colors.border}`,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
         }}
       >
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#fff' }}>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: theme.colors.text }}>
           Inbox
         </h2>
         <button
@@ -219,7 +221,7 @@ export function Inbox({
           style={{
             background: 'none',
             border: 'none',
-            color: '#fff',
+            color: theme.colors.text,
             fontSize: 20,
             cursor: 'pointer',
             padding: 0,
@@ -233,7 +235,7 @@ export function Inbox({
       <div
         style={{
           padding: '12px',
-          borderBottom: '1px solid #333',
+          borderBottom: `1px solid ${theme.colors.border}`,
           display: 'flex',
           gap: 8,
           flexWrap: 'wrap',
@@ -246,10 +248,10 @@ export function Inbox({
             onClick={() => setFilter(f)}
             style={{
               padding: '6px 12px',
-              background: filter === f ? '#1766A3' : '#1a1a1a',
+              background: filter === f ? theme.colors.primary : theme.colors.backgroundSecondary,
               border: 'none',
               borderRadius: 6,
-              color: '#fff',
+              color: theme.colors.text,
               cursor: 'pointer',
               fontSize: 12,
               textTransform: 'capitalize',
@@ -266,7 +268,7 @@ export function Inbox({
             alignItems: 'center',
           }}
         >
-          <span style={{ fontSize: 12, color: '#999' }}>Project</span>
+          <span style={{ fontSize: 12, color: theme.colors.textSecondary }}>Project</span>
           <label
             style={{
               position: 'relative',
@@ -295,7 +297,7 @@ export function Inbox({
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundColor: scope === 'global' ? '#1766A3' : '#555',
+                backgroundColor: scope === 'global' ? theme.colors.primary : theme.colors.textTertiary,
                 borderRadius: 24,
                 transition: 'background-color 0.2s',
               }}
@@ -315,7 +317,7 @@ export function Inbox({
               />
             </span>
           </label>
-          <span style={{ fontSize: 12, color: '#999' }}>Global</span>
+          <span style={{ fontSize: 12, color: theme.colors.textSecondary }}>Global</span>
         </div>
       </div>
 
@@ -326,7 +328,7 @@ export function Inbox({
             style={{
               textAlign: 'center',
               padding: '40px 20px',
-              color: '#666',
+              color: theme.colors.textTertiary,
               fontSize: 14,
             }}
           >
@@ -341,10 +343,10 @@ export function Inbox({
                 key={card.id}
                 style={{
                   padding: '12px',
-                  background: '#1a1a1a',
-                  border: '2px solid #333',
+                  background: theme.colors.backgroundSecondary,
+                  border: `2px solid ${theme.colors.border}`,
                   borderRadius: 8,
-                  color: '#fff',
+                  color: theme.colors.text,
                 }}
               >
                 {/* Card Header */}
@@ -365,7 +367,7 @@ export function Inbox({
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: card.status === 'pinned' ? '#fbbf24' : '#666',
+                        color: card.status === 'pinned' ? theme.colors.accent : theme.colors.textTertiary,
                         fontSize: 16,
                         cursor: 'pointer',
                         padding: 0,
@@ -379,7 +381,7 @@ export function Inbox({
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#ef4444',
+                        color: theme.colors.error,
                         fontSize: 16,
                         cursor: 'pointer',
                         padding: 0,
@@ -413,10 +415,10 @@ export function Inbox({
                     style={{
                       flex: 1,
                       padding: '8px',
-                      background: '#1766A3',
+                      background: theme.colors.primary,
                       border: 'none',
                       borderRadius: 6,
-                      color: '#fff',
+                      color: theme.colors.text,
                       cursor: 'pointer',
                       fontSize: 12,
                       fontWeight: 600,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getAllWords, COMMON_WORDS } from './wordPacks';
 import nlp from 'compromise';
+import { useTheme } from '../contexts/ThemeContext';
 
 // Simple stemming fallback for common suffixes
 function simpleStem(word: string): string {
@@ -106,6 +107,7 @@ export function FallingWords({
     };
   }>;
 }) {
+  const { theme } = useTheme();
   const [words, setWords] = useState<Word[]>([]);
   const WORDS = getAllWords(customWords, customWordPacks);
   const SPECIAL_WORDS = [...COMMON_WORDS, ...specialWords];
@@ -330,14 +332,14 @@ export function FallingWords({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0a0a0a',
+        background: theme.background,
       }}
     >
       {/* Controls */}
       <div
         style={{
           padding: 24,
-          borderBottom: '1px solid #333',
+          borderBottom: `1px solid ${theme.border}`,
           display: 'flex',
           gap: 20,
           alignItems: 'center',
@@ -349,8 +351,8 @@ export function FallingWords({
             onClick={handleStart}
             style={{
               padding: '12px 32px',
-              background: '#10b981',
-              color: '#fff',
+              background: theme.primary,
+              color: theme.background,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',
@@ -365,8 +367,8 @@ export function FallingWords({
             onClick={handleEnd}
             style={{
               padding: '12px 32px',
-              background: '#ef4444',
-              color: '#fff',
+              background: theme.accent,
+              color: theme.background,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',
@@ -379,7 +381,7 @@ export function FallingWords({
         )}
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <label style={{ fontSize: 14, opacity: 0.8 }}>Speed:</label>
+          <label style={{ fontSize: 14, opacity: 0.8, color: theme.text }}>Speed:</label>
           <input
             type="range"
             min="0.5"
@@ -389,13 +391,13 @@ export function FallingWords({
             onChange={(e) => setSpeed(parseFloat(e.target.value))}
             style={{ width: 120 }}
           />
-          <span style={{ fontSize: 14, minWidth: 40 }}>
+          <span style={{ fontSize: 14, minWidth: 40, color: theme.text }}>
             {speed.toFixed(1)}x
           </span>
         </div>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <label style={{ fontSize: 14, opacity: 0.8 }}>Spawn Rate:</label>
+          <label style={{ fontSize: 14, opacity: 0.8, color: theme.text }}>Spawn Rate:</label>
           <input
             type="range"
             min="0.3"
@@ -405,12 +407,12 @@ export function FallingWords({
             onChange={(e) => setSpawnInterval(2.3 - parseFloat(e.target.value))}
             style={{ width: 120 }}
           />
-          <span style={{ fontSize: 14, minWidth: 40 }}>
+          <span style={{ fontSize: 14, minWidth: 40, color: theme.text }}>
             {spawnInterval.toFixed(1)}s
           </span>
         </div>
 
-        <div style={{ marginLeft: 'auto', fontSize: 14, opacity: 0.7 }}>
+        <div style={{ marginLeft: 'auto', fontSize: 14, opacity: 0.7, color: theme.text }}>
           Captured: <strong>{captured.length}</strong> words
         </div>
       </div>
@@ -421,7 +423,7 @@ export function FallingWords({
           flex: 1,
           position: 'relative',
           overflow: 'hidden',
-          background: '#0f0f0f',
+          background: theme.cardBackground,
         }}
       >
         {/* Falling Words */}
@@ -441,26 +443,26 @@ export function FallingWords({
                 top: `${progress * 100}%`,
                 padding: '12px 20px',
                 background: isMatching
-                  ? '#0e7490'
+                  ? theme.colors.accent
                   : word.type === 'special'
-                  ? '#333'
-                  : '#0d9488',
-                color: word.type === 'special' ? '#999' : '#fff',
+                  ? theme.colors.backgroundTertiary
+                  : theme.colors.primary,
+                color: word.type === 'special' ? theme.colors.textSecondary : theme.colors.text,
                 borderRadius: 12,
                 fontSize: 18,
                 fontWeight: 600,
                 cursor: 'pointer',
                 userSelect: 'none',
                 border: isMatching
-                  ? '2px solid #14b8a6'
+                  ? `2px solid ${theme.colors.accent}`
                   : word.type === 'special'
-                  ? '2px solid #555'
-                  : '2px solid #14b8a6',
+                  ? `2px solid ${theme.colors.border}`
+                  : `2px solid ${theme.colors.primary}`,
                 boxShadow: isMatching
-                  ? '0 4px 12px rgba(20, 184, 166, 0.4)'
+                  ? `0 4px 12px ${theme.colors.accent}66`
                   : word.type === 'special'
-                  ? '0 4px 12px rgba(0,0,0,0.3)'
-                  : '0 4px 12px rgba(20, 184, 166, 0.3)',
+                  ? `0 4px 12px ${theme.colors.overlay}`
+                  : `0 4px 12px ${theme.colors.primary}4D`,
                 transition: isMatching ? 'all 0.1s ease' : 'none',
                 transform: isMatching ? 'scale(1.05)' : 'scale(1)',
                 willChange: 'top',
@@ -468,10 +470,10 @@ export function FallingWords({
             >
               {isMatching ? (
                 <>
-                  <span style={{ color: '#10b981', fontWeight: 700 }}>
+                  <span style={{ color: theme.colors.success, fontWeight: 700 }}>
                     {currentInput}
                   </span>
-                  <span style={{ opacity: 0.5 }}> ({word.text})</span>
+                  <span style={{ opacity: 0.5, color: theme.background }}> ({word.text})</span>
                 </>
               ) : (
                 word.text
@@ -490,16 +492,16 @@ export function FallingWords({
               transform: 'translate(-50%, -50%)',
               textAlign: 'center',
               opacity: 0.9,
-              color: '#fff',
+              color: theme.text,
             }}
           >
-            <div style={{ fontSize: 24, marginBottom: 12 }}>
+            <div style={{ fontSize: 24, marginBottom: 12, color: theme.text }}>
               Type falling words, then press SPACE or punctuation to capture
             </div>
-            <div style={{ fontSize: 16 }}>
+            <div style={{ fontSize: 16, color: theme.text }}>
               Or click words to add them instantly
             </div>
-            <div style={{ fontSize: 14, marginTop: 20 }}>
+            <div style={{ fontSize: 14, marginTop: 20, color: theme.text }}>
               Press ENTER to commit paragraph • Press ESC to stop
             </div>
           </div>
@@ -511,17 +513,17 @@ export function FallingWords({
         <div
           style={{
             padding: 24,
-            borderTop: '1px solid #333',
-            background: '#111',
+            borderTop: `1px solid ${theme.border}`,
+            background: theme.background,
             minHeight: 80,
             maxHeight: 120,
             overflowY: 'auto',
           }}
         >
-          <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 8 }}>
+          <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 8, color: theme.text }}>
             Captured words:
           </div>
-          <div style={{ fontSize: 16, lineHeight: 1.6, color: '#10b981' }}>
+          <div style={{ fontSize: 16, lineHeight: 1.6, color: theme.primary }}>
             {captured.join('')}
           </div>
         </div>
@@ -536,17 +538,17 @@ export function FallingWords({
             left: '50%',
             transform: 'translateX(-50%)',
             padding: '16px 24px',
-            background: 'rgba(0, 0, 0, 0.8)',
+            background: theme.cardBackground,
             borderRadius: 12,
             fontSize: 20,
             fontWeight: 600,
-            border: '2px solid #1766A3',
+            border: `2px solid ${theme.secondary}`,
           }}
         >
-          <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 4 }}>
+          <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 4, color: theme.text }}>
             Typing:
           </div>
-          <span style={{ color: '#10b981' }}>{currentInput}</span>
+          <span style={{ color: theme.primary }}>{currentInput}</span>
         </div>
       )}
     </div>

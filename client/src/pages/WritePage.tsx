@@ -7,6 +7,7 @@ import { SceneSettingsModal } from '../components/SceneSettingsModal';
 import { type Scene } from '../db';
 import { useAuth } from '../contexts/AuthContext';
 import { UserMenu } from '../components/UserMenu';
+import { useTheme } from '../contexts/ThemeContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -25,6 +26,7 @@ export function WritePage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { theme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [cards, setCards] = useState<any[]>([]);
@@ -201,8 +203,8 @@ export function WritePage() {
           alignItems: 'center',
           justifyContent: 'center',
           height: '100vh',
-          background: '#1a1a1a',
-          color: '#fff',
+          background: theme.colors.background,
+          color: theme.colors.text,
         }}
       >
         Loading...
@@ -216,14 +218,14 @@ export function WritePage() {
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#1a1a1a',
+        background: theme.colors.background,
       }}
     >
       {/* Header */}
       <header
         style={{
           padding: '16px 24px',
-          borderBottom: '1px solid #333',
+          borderBottom: `1px solid ${theme.colors.border}`,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -235,7 +237,7 @@ export function WritePage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#1766A3',
+              color: theme.colors.primary,
               fontSize: 14,
               cursor: 'pointer',
               padding: 0,
@@ -244,7 +246,12 @@ export function WritePage() {
             ← Projects
           </button>
           <h1
-            style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#fff' }}
+            style={{
+              margin: 0,
+              fontSize: 24,
+              fontWeight: 700,
+              color: theme.colors.text,
+            }}
           >
             Write
           </h1>
@@ -254,8 +261,10 @@ export function WritePage() {
             onClick={() => setShowInbox(!showInbox)}
             style={{
               padding: '8px 20px',
-              background: showInbox ? '#1766A3' : '#333',
-              color: '#fff',
+              background: showInbox
+                ? theme.colors.primary
+                : theme.colors.backgroundSecondary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',
@@ -271,8 +280,8 @@ export function WritePage() {
                   position: 'absolute',
                   top: -6,
                   right: -6,
-                  background: '#ef4444',
-                  color: '#fff',
+                  background: theme.colors.error,
+                  color: theme.colors.text,
                   borderRadius: 12,
                   padding: '2px 6px',
                   fontSize: 11,
@@ -287,8 +296,8 @@ export function WritePage() {
             onClick={() => navigate(`/project/${projectId}/play`)}
             style={{
               padding: '8px 20px',
-              background: '#333',
-              color: '#fff',
+              background: theme.colors.backgroundSecondary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',
@@ -308,20 +317,25 @@ export function WritePage() {
         <div
           style={{
             width: 240,
-            background: '#0a0a0a',
-            borderRight: '1px solid #333',
+            background: theme.colors.backgroundTertiary,
+            borderRight: `1px solid ${theme.colors.border}`,
             display: 'flex',
             flexDirection: 'column',
           }}
         >
-          <div style={{ padding: '16px 12px', borderBottom: '1px solid #333' }}>
+          <div
+            style={{
+              padding: '16px 12px',
+              borderBottom: `1px solid ${theme.colors.border}`,
+            }}
+          >
             <button
               onClick={handleCreateScene}
               style={{
                 width: '100%',
                 padding: '10px',
-                background: '#1766A3',
-                color: '#fff',
+                background: theme.colors.primary,
+                color: theme.colors.text,
                 border: 'none',
                 borderRadius: 8,
                 cursor: 'pointer',
@@ -348,13 +362,15 @@ export function WritePage() {
                     padding: '12px',
                     paddingRight: '36px',
                     background:
-                      activeSceneId === scene.id ? '#1a1a1a' : 'transparent',
+                      activeSceneId === scene.id
+                        ? theme.colors.backgroundSecondary
+                        : 'transparent',
                     border:
                       activeSceneId === scene.id
-                        ? '2px solid #1766A3'
+                        ? `2px solid ${theme.colors.primary}`
                         : '2px solid transparent',
                     borderRadius: 8,
-                    color: '#fff',
+                    color: theme.colors.text,
                     textAlign: 'left',
                     cursor: 'pointer',
                     fontSize: 14,
@@ -378,7 +394,7 @@ export function WritePage() {
                     right: '8px',
                     background: 'none',
                     border: 'none',
-                    color: '#999',
+                    color: theme.colors.textSecondary,
                     fontSize: 16,
                     cursor: 'pointer',
                     padding: '4px',
@@ -407,7 +423,7 @@ export function WritePage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 height: '100%',
-                color: '#666',
+                color: theme.colors.textSecondary,
               }}
             >
               Create a scene to start writing

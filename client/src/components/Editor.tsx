@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
+import { useTheme } from '../contexts/ThemeContext';
 
 type EditorProps = {
   content: string;
@@ -16,6 +17,7 @@ function textToHtml(text: string): string {
 }
 
 export function Editor({ content, onChange }: EditorProps) {
+  const { theme } = useTheme();
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -35,7 +37,7 @@ export function Editor({ content, onChange }: EditorProps) {
           font-family: 'Georgia', 'Palatino', serif;
           font-size: 18px;
           line-height: 1.8;
-          color: #e5e5e5;
+          color: ${theme.colors.text};
           outline: none;
           max-width: 800px;
           margin: 0 auto;
@@ -65,26 +67,26 @@ export function Editor({ content, onChange }: EditorProps) {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: '#1a1a1a',
+        background: theme.colors.backgroundSecondary,
       }}
     >
       {/* Toolbar */}
       <div
         style={{
           padding: '12px 24px',
-          borderBottom: '1px solid #333',
+          borderBottom: `1px solid ${theme.colors.border}`,
           display: 'flex',
           gap: 12,
           alignItems: 'center',
-          background: '#222',
+          background: theme.colors.backgroundTertiary,
         }}
       >
         <button
           onClick={() => editor.chain().focus().toggleBold().run()}
           style={{
             padding: '6px 12px',
-            background: editor.isActive('bold') ? '#1766A3' : '#333',
-            color: '#fff',
+            background: editor.isActive('bold') ? theme.colors.primary : theme.colors.border,
+            color: theme.colors.text,
             border: 'none',
             borderRadius: 6,
             cursor: 'pointer',
@@ -97,8 +99,8 @@ export function Editor({ content, onChange }: EditorProps) {
           onClick={() => editor.chain().focus().toggleItalic().run()}
           style={{
             padding: '6px 12px',
-            background: editor.isActive('italic') ? '#1766A3' : '#333',
-            color: '#fff',
+            background: editor.isActive('italic') ? theme.colors.primary : theme.colors.border,
+            color: theme.colors.text,
             border: 'none',
             borderRadius: 6,
             cursor: 'pointer',
@@ -112,7 +114,7 @@ export function Editor({ content, onChange }: EditorProps) {
             marginLeft: 'auto',
             fontSize: 13,
             opacity: 0.9,
-            color: '#fff',
+            color: theme.colors.text,
           }}
         >
           {wordCount} words
@@ -124,7 +126,7 @@ export function Editor({ content, onChange }: EditorProps) {
         style={{
           flex: 1,
           overflowY: 'auto',
-          background: '#1a1a1a',
+          background: theme.colors.backgroundSecondary,
         }}
       >
         <EditorContent editor={editor} />
@@ -134,7 +136,7 @@ export function Editor({ content, onChange }: EditorProps) {
         .ProseMirror p.is-editor-empty:first-child::before {
           content: attr(data-placeholder);
           float: left;
-          color: #666;
+          color: ${theme.colors.textTertiary};
           pointer-events: none;
           height: 0;
         }

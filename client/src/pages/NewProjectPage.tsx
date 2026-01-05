@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { WordPackSelector } from '../components/WordPackSelector';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function NewProjectPage() {
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { theme } = useTheme();
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('');
   const [characters, setCharacters] = useState(['', '']);
@@ -77,8 +79,8 @@ export function NewProjectPage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#0a0a0a',
-        color: '#fff',
+        background: theme.colors.background,
+        color: theme.colors.text,
         padding: '40px 20px',
       }}
     >
@@ -90,7 +92,7 @@ export function NewProjectPage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#1766A3',
+              color: theme.colors.primary,
               fontSize: 14,
               cursor: 'pointer',
               padding: 0,
@@ -130,15 +132,15 @@ export function NewProjectPage() {
               style={{
                 width: '100%',
                 padding: '12px 16px',
-                background: '#1a1a1a',
-                border: '2px solid #333',
+                background: theme.colors.backgroundSecondary,
+                border: `2px solid ${theme.colors.border}`,
                 borderRadius: 8,
-                color: '#fff',
+                color: theme.colors.text,
                 fontSize: 16,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#1766A3')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#333')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = theme.colors.primary)}
+              onBlur={(e) => (e.currentTarget.style.borderColor = theme.colors.border)}
             />
           </div>
 
@@ -163,15 +165,15 @@ export function NewProjectPage() {
               style={{
                 width: '100%',
                 padding: '12px 16px',
-                background: '#1a1a1a',
-                border: '2px solid #333',
+                background: theme.colors.backgroundSecondary,
+                border: `2px solid ${theme.colors.border}`,
                 borderRadius: 8,
-                color: '#fff',
+                color: theme.colors.text,
                 fontSize: 16,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#1766A3')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#333')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = theme.colors.primary)}
+              onBlur={(e) => (e.currentTarget.style.borderColor = theme.colors.border)}
             />
           </div>
 
@@ -201,27 +203,27 @@ export function NewProjectPage() {
                     style={{
                       flex: 1,
                       padding: '12px 16px',
-                      background: '#1a1a1a',
-                      border: '2px solid #333',
+                      background: theme.colors.backgroundSecondary,
+                      border: `2px solid ${theme.colors.border}`,
                       borderRadius: 8,
-                      color: '#fff',
+                      color: theme.colors.text,
                       fontSize: 16,
                       outline: 'none',
                     }}
                     onFocus={(e) =>
-                      (e.currentTarget.style.borderColor = '#1766A3')
+                      (e.currentTarget.style.borderColor = theme.colors.primary)
                     }
-                    onBlur={(e) => (e.currentTarget.style.borderColor = '#333')}
+                    onBlur={(e) => (e.currentTarget.style.borderColor = theme.colors.border)}
                   />
                   {characters.length > 2 && (
                     <button
                       onClick={() => handleRemoveCharacter(index)}
                       style={{
                         padding: '12px 16px',
-                        background: '#ef4444',
+                        background: theme.colors.error,
                         border: 'none',
                         borderRadius: 8,
-                        color: '#fff',
+                        color: theme.colors.text,
                         cursor: 'pointer',
                         fontSize: 16,
                       }}
@@ -238,9 +240,9 @@ export function NewProjectPage() {
                 marginTop: 12,
                 padding: '10px 16px',
                 background: 'none',
-                border: '2px dashed #333',
+                border: `2px dashed ${theme.colors.border}`,
                 borderRadius: 8,
-                color: '#1766A3',
+                color: theme.colors.primary,
                 cursor: 'pointer',
                 fontSize: 14,
                 width: '100%',
@@ -263,8 +265,8 @@ export function NewProjectPage() {
             style={{
               marginTop: 16,
               padding: '16px',
-              background: creating ? '#666' : '#1766A3',
-              color: '#fff',
+              background: creating ? theme.colors.textTertiary : theme.colors.primary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               fontSize: 18,

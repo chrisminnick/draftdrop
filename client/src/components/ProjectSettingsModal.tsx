@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { type Project } from '../db';
 import { useAppStore } from '../store';
 import { WordPackSelector } from './WordPackSelector';
+import { useTheme } from '../contexts/ThemeContext';
 
 type ProjectSettingsModalProps = {
   project: Project;
@@ -24,6 +25,7 @@ export function ProjectSettingsModal({
     project.selectedWordPacks || []
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { theme } = useTheme();
   const { addCharacter, updateCharacter, deleteCharacter } = useAppStore();
   const [editingCharId, setEditingCharId] = useState<string | null>(null);
   const [editingCharName, setEditingCharName] = useState('');
@@ -80,7 +82,7 @@ export function ProjectSettingsModal({
         left: 0,
         right: 0,
         bottom: 0,
-        background: 'rgba(0, 0, 0, 0.8)',
+        background: theme.colors.overlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -90,14 +92,14 @@ export function ProjectSettingsModal({
     >
       <div
         style={{
-          background: '#1a1a1a',
+          background: theme.colors.background,
           borderRadius: 12,
           padding: 32,
           width: '90%',
           maxWidth: 500,
           maxHeight: '90vh',
           overflowY: 'auto',
-          border: '1px solid #333',
+          border: `1px solid ${theme.colors.border}`,
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -107,7 +109,7 @@ export function ProjectSettingsModal({
             marginBottom: 24,
             fontSize: 24,
             fontWeight: 700,
-            color: '#fff',
+            color: theme.colors.text,
           }}
         >
           Project Settings
@@ -120,7 +122,7 @@ export function ProjectSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Project Title
@@ -132,10 +134,10 @@ export function ProjectSettingsModal({
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0a0a0a',
-              border: '1px solid #333',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 8,
-              color: '#fff',
+              color: theme.colors.text,
               fontSize: 16,
             }}
           />
@@ -148,7 +150,7 @@ export function ProjectSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Genre (optional)
@@ -161,10 +163,10 @@ export function ProjectSettingsModal({
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0a0a0a',
-              border: '1px solid #333',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 8,
-              color: '#fff',
+              color: theme.colors.text,
               fontSize: 16,
             }}
           />
@@ -178,7 +180,7 @@ export function ProjectSettingsModal({
               marginBottom: 8,
               fontSize: 14,
               fontWeight: 600,
-              color: '#fff',
+              color: theme.colors.text,
             }}
           >
             Characters
@@ -217,10 +219,10 @@ export function ProjectSettingsModal({
                       style={{
                         flex: 1,
                         padding: '8px 12px',
-                        background: '#0a0a0a',
-                        border: '1px solid #1766A3',
+                        background: theme.colors.backgroundSecondary,
+                        border: `1px solid ${theme.colors.primary}`,
                         borderRadius: 6,
-                        color: '#fff',
+                        color: theme.colors.text,
                         fontSize: 14,
                       }}
                     />
@@ -228,8 +230,8 @@ export function ProjectSettingsModal({
                       onClick={handleSaveCharacter}
                       style={{
                         padding: '8px 12px',
-                        background: '#1766A3',
-                        color: '#fff',
+                        background: theme.colors.primary,
+                        color: theme.colors.text,
                         border: 'none',
                         borderRadius: 6,
                         fontSize: 12,
@@ -245,8 +247,8 @@ export function ProjectSettingsModal({
                       }}
                       style={{
                         padding: '8px 12px',
-                        background: '#333',
-                        color: '#fff',
+                        background: theme.colors.border,
+                        color: theme.colors.text,
                         border: 'none',
                         borderRadius: 6,
                         fontSize: 12,
@@ -262,10 +264,10 @@ export function ProjectSettingsModal({
                       style={{
                         flex: 1,
                         padding: '8px 12px',
-                        background: '#0a0a0a',
-                        border: '1px solid #333',
+                        background: theme.colors.backgroundSecondary,
+                        border: `1px solid ${theme.colors.border}`,
                         borderRadius: 6,
-                        color: '#fff',
+                        color: theme.colors.text,
                         fontSize: 14,
                       }}
                     >
@@ -277,8 +279,8 @@ export function ProjectSettingsModal({
                       }
                       style={{
                         padding: '8px 12px',
-                        background: '#333',
-                        color: '#fff',
+                        background: theme.colors.border,
+                        color: theme.colors.text,
                         border: 'none',
                         borderRadius: 6,
                         fontSize: 12,
@@ -293,8 +295,8 @@ export function ProjectSettingsModal({
                       style={{
                         padding: '8px 12px',
                         background:
-                          project.cast.length > 1 ? '#ef4444' : '#333',
-                        color: project.cast.length > 1 ? '#fff' : '#666',
+                          project.cast.length > 1 ? '#ef4444' : theme.colors.border,
+                        color: project.cast.length > 1 ? theme.colors.text : theme.colors.textSecondary,
                         border: 'none',
                         borderRadius: 6,
                         fontSize: 12,
@@ -323,10 +325,10 @@ export function ProjectSettingsModal({
               style={{
                 flex: 1,
                 padding: '8px 12px',
-                background: '#0a0a0a',
-                border: '1px solid #333',
+                background: theme.colors.backgroundSecondary,
+                border: `1px solid ${theme.colors.border}`,
                 borderRadius: 6,
-                color: '#fff',
+                color: theme.colors.text,
                 fontSize: 14,
               }}
             />
@@ -334,8 +336,8 @@ export function ProjectSettingsModal({
               onClick={handleAddCharacter}
               style={{
                 padding: '8px 16px',
-                background: '#1766A3',
-                color: '#fff',
+                background: theme.colors.primary,
+                color: theme.colors.text,
                 border: 'none',
                 borderRadius: 6,
                 fontSize: 14,
@@ -360,8 +362,8 @@ export function ProjectSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#1766A3',
-              color: '#fff',
+              background: theme.colors.primary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               fontSize: 16,
@@ -376,8 +378,8 @@ export function ProjectSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#1766A3',
-              color: '#fff',
+              background: theme.colors.primary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
               fontSize: 16,
@@ -391,7 +393,7 @@ export function ProjectSettingsModal({
 
         <div
           style={{
-            borderTop: '1px solid #333',
+            borderTop: `1px solid ${theme.colors.border}`,
             paddingTop: 24,
           }}
         >
@@ -411,7 +413,7 @@ export function ProjectSettingsModal({
               margin: 0,
               marginBottom: 16,
               fontSize: 14,
-              color: '#999',
+              color: theme.colors.textSecondary,
             }}
           >
             Deleting this project will permanently remove all scenes and cards.
@@ -440,7 +442,7 @@ export function ProjectSettingsModal({
                 style={{
                   padding: '12px 20px',
                   background: '#ef4444',
-                  color: '#fff',
+                  color: theme.colors.text,
                   border: 'none',
                   borderRadius: 8,
                   fontSize: 14,
@@ -454,8 +456,8 @@ export function ProjectSettingsModal({
                 onClick={() => setConfirmDelete(false)}
                 style={{
                   padding: '12px 20px',
-                  background: '#333',
-                  color: '#fff',
+                  background: theme.colors.border,
+                  color: theme.colors.text,
                   border: 'none',
                   borderRadius: 8,
                   fontSize: 14,

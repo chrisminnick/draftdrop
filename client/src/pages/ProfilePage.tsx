@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const BUILT_IN_AVATARS = [
   '👤',
@@ -47,6 +48,7 @@ const BUILT_IN_AVATARS = [
 
 export function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
+  const { theme } = useTheme();
   const [name, setName] = useState(user?.name || '');
   const [avatar, setAvatar] = useState(user?.avatar || '👤');
   const [error, setError] = useState('');
@@ -96,7 +98,7 @@ export function ProfilePage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#f5f5f5',
+        background: theme.colors.backgroundTertiary,
         padding: '40px 20px',
       }}
     >
@@ -109,13 +111,21 @@ export function ProfilePage() {
             alignItems: 'center',
           }}
         >
-          <h1 style={{ fontSize: '32px', fontWeight: 700 }}>Profile</h1>
+          <h1
+            style={{
+              fontSize: '32px',
+              fontWeight: 700,
+              color: theme.colors.text,
+            }}
+          >
+            Profile
+          </h1>
           <button
             onClick={() => navigate('/')}
             style={{
               padding: '8px 16px',
-              background: '#666',
-              color: 'white',
+              background: theme.colors.backgroundSecondary,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',
@@ -127,7 +137,7 @@ export function ProfilePage() {
 
         <div
           style={{
-            background: 'white',
+            background: theme.colors.backgroundSecondary,
             borderRadius: '12px',
             padding: '32px',
             marginBottom: '24px',
@@ -137,7 +147,7 @@ export function ProfilePage() {
             style={{
               marginBottom: '24px',
               paddingBottom: '24px',
-              borderBottom: '1px solid #eee',
+              borderBottom: `1px solid ${theme.colors.border}`,
             }}
           >
             <h2
@@ -145,19 +155,36 @@ export function ProfilePage() {
                 fontSize: '20px',
                 fontWeight: 600,
                 marginBottom: '16px',
+                color: theme.colors.text,
               }}
             >
               Account Information
             </h2>
             <div style={{ marginBottom: '12px' }}>
-              <div style={{ fontSize: '14px', color: '#666' }}>Email</div>
-              <div style={{ fontSize: '16px', fontWeight: 500 }}>
+              <div style={{ fontSize: '14px', color: theme.colors.textSecondary }}>
+                Email
+              </div>
+              <div
+                style={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  color: theme.colors.text,
+                }}
+              >
                 {user.email}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '14px', color: '#666' }}>Role</div>
-              <div style={{ fontSize: '16px', fontWeight: 500 }}>
+              <div style={{ fontSize: '14px', color: theme.colors.textSecondary }}>
+                Role
+              </div>
+              <div
+                style={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  color: theme.colors.text,
+                }}
+              >
                 {user.role === 'admin' ? '👑 Admin' : 'User'}
               </div>
             </div>
@@ -168,8 +195,8 @@ export function ProfilePage() {
               style={{
                 padding: '12px',
                 marginBottom: '20px',
-                background: '#fee',
-                color: '#c00',
+                background: theme.colors.errorBackground,
+                color: theme.colors.error,
                 borderRadius: '6px',
                 fontSize: '14px',
               }}
@@ -183,8 +210,8 @@ export function ProfilePage() {
               style={{
                 padding: '12px',
                 marginBottom: '20px',
-                background: '#efe',
-                color: '#070',
+                background: theme.colors.success + '20',
+                color: theme.colors.success,
                 borderRadius: '6px',
                 fontSize: '14px',
               }}
@@ -199,6 +226,7 @@ export function ProfilePage() {
                 fontSize: '20px',
                 fontWeight: 600,
                 marginBottom: '16px',
+                color: theme.colors.text,
               }}
             >
               Update Profile
@@ -211,6 +239,7 @@ export function ProfilePage() {
                   marginBottom: '8px',
                   fontWeight: 600,
                   fontSize: '14px',
+                  color: theme.colors.text,
                 }}
               >
                 Name
@@ -223,10 +252,12 @@ export function ProfilePage() {
                 style={{
                   width: '100%',
                   padding: '12px',
-                  border: '1px solid #ddd',
+                  border: `1px solid ${theme.colors.border}`,
                   borderRadius: '6px',
                   fontSize: '14px',
                   boxSizing: 'border-box',
+                  background: theme.colors.background,
+                  color: theme.colors.text,
                 }}
               />
             </div>
@@ -238,6 +269,7 @@ export function ProfilePage() {
                   marginBottom: '8px',
                   fontWeight: 600,
                   fontSize: '14px',
+                  color: theme.colors.text,
                 }}
               >
                 Avatar
@@ -255,8 +287,8 @@ export function ProfilePage() {
                     width: 64,
                     height: 64,
                     borderRadius: '50%',
-                    border: '2px solid #1766A3',
-                    background: '#f5f5f5',
+                    border: `2px solid ${theme.colors.primary}`,
+                    background: theme.colors.backgroundTertiary,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -266,7 +298,13 @@ export function ProfilePage() {
                   {avatar}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, color: '#666', marginBottom: 8 }}>
+                  <div
+                    style={{
+                      fontSize: 14,
+                      color: theme.colors.textSecondary,
+                      marginBottom: 8,
+                    }}
+                  >
                     Select an icon or enter any emoji
                   </div>
                   <input
@@ -278,10 +316,12 @@ export function ProfilePage() {
                     style={{
                       width: '100px',
                       padding: '8px',
-                      border: '1px solid #ddd',
+                      border: `1px solid ${theme.colors.border}`,
                       borderRadius: '6px',
                       fontSize: '24px',
                       textAlign: 'center',
+                      background: theme.colors.background,
+                      color: theme.colors.text,
                     }}
                   />
                 </div>
@@ -303,10 +343,13 @@ export function ProfilePage() {
                       height: 48,
                       border:
                         avatar === icon
-                          ? '2px solid #3b82f6'
-                          : '1px solid #ddd',
+                          ? `2px solid ${theme.colors.primary}`
+                          : `1px solid ${theme.colors.border}`,
                       borderRadius: 8,
-                      background: avatar === icon ? '#eff6ff' : 'white',
+                      background:
+                        avatar === icon
+                          ? theme.colors.primary + '20'
+                          : theme.colors.backgroundSecondary,
                       fontSize: 24,
                       cursor: 'pointer',
                       display: 'flex',
@@ -326,8 +369,8 @@ export function ProfilePage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                background: loading ? '#999' : '#1766A3',
-                color: 'white',
+                background: loading ? theme.colors.textSecondary : theme.colors.primary,
+                color: theme.colors.text,
                 border: 'none',
                 borderRadius: '6px',
                 fontSize: '16px',
@@ -343,7 +386,7 @@ export function ProfilePage() {
             style={{
               marginTop: '24px',
               paddingTop: '24px',
-              borderTop: '1px solid #eee',
+              borderTop: `1px solid ${theme.colors.border}`,
             }}
           >
             <h3
@@ -351,12 +394,17 @@ export function ProfilePage() {
                 fontSize: '16px',
                 fontWeight: 600,
                 marginBottom: '8px',
+                color: theme.colors.text,
               }}
             >
               Forgot Password?
             </h3>
             <p
-              style={{ fontSize: '14px', color: '#666', marginBottom: '12px' }}
+              style={{
+                fontSize: '14px',
+                color: theme.colors.textSecondary,
+                marginBottom: '12px',
+              }}
             >
               Use the forgot password link on the login page to reset your
               password.
@@ -369,8 +417,8 @@ export function ProfilePage() {
             onClick={handleLogout}
             style={{
               padding: '12px 24px',
-              background: '#ef4444',
-              color: 'white',
+              background: theme.colors.error,
+              color: theme.colors.text,
               border: 'none',
               borderRadius: '6px',
               fontSize: '14px',
