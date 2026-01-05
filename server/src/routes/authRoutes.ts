@@ -173,28 +173,45 @@ authRoutes.post('/forgot-password', async (req, res) => {
 });
 
 authRoutes.post('/reset-password', async (req, res) => {
-  const schema = z.object({
-    token: z.string(),
-    newPassword: z.string().min(8),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success)
-    return res.status(400).json({ error: parsed.error.message });
+  try {
+    const schema = z.object({
+      token: z.string(),
+      newPassword: z.string().min(8),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success)
+      return res.status(400).json({ error: parsed.error.message });
 
-  const { token, newPassword } = parsed.data;
-  const user = await User.findOne({
-    resetToken: token,
-    resetTokenExpiry: { $gt: new Date() },
-  });
+    const { token, newPassword } = parsed.data;
 
-  if (!user) {
-    return res.status(400).json({ error: 'Invalid or expired reset token' });
+    // Hash the new password
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    // Use findOneAndUpdate to avoid timestamp validation issues
+    const user = await User.findOneAndUpdate(
+      {
+        resetToken: token,
+        resetTokenExpiry: { $gt: new Date() },
+      },
+      {
+        $set: {
+          passwordHash,
+          resetToken: null,
+          resetTokenExpiry: null,
+        },
+      },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid or expired reset token' });
+    }
+
+    res.json({ message: 'Password reset successful' });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    return res.status(500).json({
+      error: 'An error occurred resetting your password',
+    });
   }
-
-  user.passwordHash = await bcrypt.hash(newPassword, 12);
-  user.resetToken = null;
-  user.resetTokenExpiry = null;
-  await user.save();
-
-  res.json({ message: 'Password reset successful' });
 });
