@@ -82,37 +82,44 @@ authRoutes.get('/me', requireAuth, async (req: AuthedRequest, res) => {
 });
 
 authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
-  const schema = z.object({
-    name: z.string().optional(),
-    avatar: z.string().optional(),
-  });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success)
-    return res.status(400).json({ error: parsed.error.message });
+  try {
+    const schema = z.object({
+      name: z.string().optional(),
+      avatar: z.string().optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success)
+      return res.status(400).json({ error: parsed.error.message });
 
-  const { name, avatar } = parsed.data;
-  const user = await User.findById(req.userId);
-  if (!user) return res.status(404).json({ error: 'User not found' });
+    const { name, avatar } = parsed.data;
+    const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
 
-  // Update name if provided
-  if (name !== undefined) {
-    user.name = name;
+    // Update name if provided
+    if (name !== undefined) {
+      user.name = name;
+    }
+
+    // Update avatar if provided
+    if (avatar !== undefined) {
+      user.avatar = avatar;
+    }
+
+    await user.save();
+
+    res.json({
+      id: user._id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      avatar: user.avatar,
+    });
+  } catch (error) {
+    console.error('Profile update error:', error);
+    return res.status(500).json({ 
+      error: error instanceof Error ? error.message : 'Profile update failed' 
+    });
   }
-
-  // Update avatar if provided
-  if (avatar !== undefined) {
-    user.avatar = avatar;
-  }
-
-  await user.save();
-
-  res.json({
-    id: user._id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    avatar: user.avatar,
-  });
 });
 
 authRoutes.post('/forgot-password', async (req, res) => {
