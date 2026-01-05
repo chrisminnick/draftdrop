@@ -207,12 +207,20 @@ export function AdminPage() {
               }}
             >
               <div
-                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
+                style={{
+                  fontSize: '14px',
+                  color: theme.textMuted,
+                  marginBottom: '8px',
+                }}
               >
                 Total Users
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: theme.primary }}
+                style={{
+                  fontSize: '32px',
+                  fontWeight: 700,
+                  color: theme.primary,
+                }}
               >
                 {stats.totalUsers}
               </div>
@@ -226,12 +234,20 @@ export function AdminPage() {
               }}
             >
               <div
-                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
+                style={{
+                  fontSize: '14px',
+                  color: theme.textMuted,
+                  marginBottom: '8px',
+                }}
               >
                 Admins
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: theme.secondary }}
+                style={{
+                  fontSize: '32px',
+                  fontWeight: 700,
+                  color: theme.secondary,
+                }}
               >
                 {stats.totalAdmins}
               </div>
@@ -245,12 +261,20 @@ export function AdminPage() {
               }}
             >
               <div
-                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
+                style={{
+                  fontSize: '14px',
+                  color: theme.textMuted,
+                  marginBottom: '8px',
+                }}
               >
                 Total Projects
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: theme.accent }}
+                style={{
+                  fontSize: '32px',
+                  fontWeight: 700,
+                  color: theme.accent,
+                }}
               >
                 {stats.totalProjects}
               </div>
@@ -264,12 +288,20 @@ export function AdminPage() {
               }}
             >
               <div
-                style={{ fontSize: '14px', color: theme.textMuted, marginBottom: '8px' }}
+                style={{
+                  fontSize: '14px',
+                  color: theme.textMuted,
+                  marginBottom: '8px',
+                }}
               >
                 New (30 days)
               </div>
               <div
-                style={{ fontSize: '32px', fontWeight: 700, color: theme.warning }}
+                style={{
+                  fontSize: '32px',
+                  fontWeight: 700,
+                  color: theme.warning,
+                }}
               >
                 {stats.recentUsers}
               </div>
@@ -287,7 +319,12 @@ export function AdminPage() {
           }}
         >
           <h2
-            style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px', color: theme.text }}
+            style={{
+              fontSize: '20px',
+              fontWeight: 600,
+              marginBottom: '16px',
+              color: theme.text,
+            }}
           >
             All Users
           </h2>
@@ -301,7 +338,9 @@ export function AdminPage() {
                       padding: '12px',
                       textAlign: 'left',
                       fontSize: '14px',
-                      fontWeight: 600,                      color: theme.text,                    }}
+                      fontWeight: 600,
+                      color: theme.text,
+                    }}
                   >
                     Email
                   </th>
@@ -353,11 +392,26 @@ export function AdminPage() {
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u.id} style={{ borderBottom: `1px solid ${theme.border}` }}>
-                    <td style={{ padding: '12px', fontSize: '14px', color: theme.text }}>
+                  <tr
+                    key={u.id}
+                    style={{ borderBottom: `1px solid ${theme.border}` }}
+                  >
+                    <td
+                      style={{
+                        padding: '12px',
+                        fontSize: '14px',
+                        color: theme.text,
+                      }}
+                    >
                       {u.email}
                     </td>
-                    <td style={{ padding: '12px', fontSize: '14px', color: theme.text }}>
+                    <td
+                      style={{
+                        padding: '12px',
+                        fontSize: '14px',
+                        color: theme.text,
+                      }}
+                    >
                       {u.name || '—'}
                     </td>
                     <td style={{ padding: '12px', fontSize: '14px' }}>
@@ -385,7 +439,13 @@ export function AdminPage() {
                         <option value="admin">Admin</option>
                       </select>
                     </td>
-                    <td style={{ padding: '12px', fontSize: '14px', color: theme.text }}>
+                    <td
+                      style={{
+                        padding: '12px',
+                        fontSize: '14px',
+                        color: theme.text,
+                      }}
+                    >
                       {new Date(u.createdAt).toLocaleDateString()}
                     </td>
                     <td style={{ padding: '12px', textAlign: 'right' }}>
@@ -394,7 +454,8 @@ export function AdminPage() {
                         disabled={u.id === user?.id}
                         style={{
                           padding: '6px 12px',
-                          background: u.id === user?.id ? theme.textMuted : theme.error,
+                          background:
+                            u.id === user?.id ? theme.textMuted : theme.error,
                           color: theme.surface,
                           border: 'none',
                           borderRadius: '4px',

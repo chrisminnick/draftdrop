@@ -213,7 +213,14 @@ export function Inbox({
           alignItems: 'center',
         }}
       >
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: theme.colors.text }}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: 18,
+            fontWeight: 700,
+            color: theme.colors.text,
+          }}
+        >
           Inbox
         </h2>
         <button
@@ -248,7 +255,10 @@ export function Inbox({
             onClick={() => setFilter(f)}
             style={{
               padding: '6px 12px',
-              background: filter === f ? theme.colors.primary : theme.colors.backgroundSecondary,
+              background:
+                filter === f
+                  ? theme.colors.primary
+                  : theme.colors.backgroundSecondary,
               border: 'none',
               borderRadius: 6,
               color: theme.colors.text,
@@ -268,7 +278,9 @@ export function Inbox({
             alignItems: 'center',
           }}
         >
-          <span style={{ fontSize: 12, color: theme.colors.textSecondary }}>Project</span>
+          <span style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+            Project
+          </span>
           <label
             style={{
               position: 'relative',
@@ -297,7 +309,10 @@ export function Inbox({
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundColor: scope === 'global' ? theme.colors.primary : theme.colors.textTertiary,
+                backgroundColor:
+                  scope === 'global'
+                    ? theme.colors.primary
+                    : theme.colors.textTertiary,
                 borderRadius: 24,
                 transition: 'background-color 0.2s',
               }}
@@ -317,7 +332,9 @@ export function Inbox({
               />
             </span>
           </label>
-          <span style={{ fontSize: 12, color: theme.colors.textSecondary }}>Global</span>
+          <span style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+            Global
+          </span>
         </div>
       </div>
 
@@ -367,7 +384,10 @@ export function Inbox({
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: card.status === 'pinned' ? theme.colors.accent : theme.colors.textTertiary,
+                        color:
+                          card.status === 'pinned'
+                            ? theme.colors.accent
+                            : theme.colors.textTertiary,
                         fontSize: 16,
                         cursor: 'pointer',
                         padding: 0,

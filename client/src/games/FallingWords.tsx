@@ -84,7 +84,7 @@ type Word = {
   x: number;
   startTime: number;
   duration: number;
-  type: 'regular' | 'special'; // special = common words, character names, locations
+  type: 'regular' | 'special' | 'decorative'; // special = common words, character names, locations; decorative = theme-based non-words
 };
 
 export function FallingWords({
@@ -118,7 +118,24 @@ export function FallingWords({
   const [currentInput, setCurrentInput] = useState('');
   const intervalRef = useRef<NodeJS.Timeout>();
 
+  // Remove decorative elements when theme changes
+  useEffect(() => {
+    setWords((prev) => prev.filter((w) => w.type !== 'decorative'));
+  }, [theme]);
+
   const spawnWord = (forceSpecial = false): Word => {
+    // 15% chance of decorative element if available
+    if (!forceSpecial && theme.decorativeElements && theme.decorativeElements.length > 0 && Math.random() < 0.15) {
+      return {
+        id: Math.random().toString(36).substr(2, 9),
+        text: theme.decorativeElements[Math.floor(Math.random() * theme.decorativeElements.length)],
+        x: Math.random() * 70 + 15, // 15-85%
+        startTime: Date.now(),
+        duration: 10000 / speed, // Slower fall for decorative elements
+        type: 'decorative',
+      };
+    }
+
     // 20% chance of spawning special word, or forced
     const isSpecial =
       forceSpecial || (SPECIAL_WORDS.length > 0 && Math.random() < 0.2);
@@ -176,7 +193,7 @@ export function FallingWords({
         clearInterval(intervalRef.current);
       }
     };
-  }, [playing, speed, spawnInterval]);
+  }, [playing, speed, spawnInterval, theme]);
 
   // Force re-render every frame for smooth animation
   const [, setTick] = useState(0);
@@ -225,9 +242,9 @@ export function FallingWords({
 
         // If we have current input, try to match it to a falling word
         if (currentInput.length > 0) {
-          // Find exact match or stem match
+          // Find exact match or stem match (excluding decorative elements)
           const matchedWord = words.find((w) =>
-            wordsMatch(w.text, currentInput)
+            w.type !== 'decorative' && wordsMatch(w.text, currentInput)
           );
 
           if (matchedWord) {
@@ -278,8 +295,10 @@ export function FallingWords({
         const char = e.key;
         const newInput = currentInput + char;
 
-        // Find words that match either by prefix or by stem
+        // Find words that match either by prefix or by stem (excluding decorative elements)
         const matchingWords = words.filter((w) => {
+          if (w.type === 'decorative') return false;
+
           const wordLower = w.text.toLowerCase();
 
           // Direct prefix match
@@ -305,6 +324,9 @@ export function FallingWords({
   }, [playing, words, currentInput]);
 
   const handleWordClick = (word: Word) => {
+    // Only capture non-decorative words
+    if (word.type === 'decorative') return;
+    
     setCaptured((prev) => [...prev, word.text + ' ']);
     setWords((prev) => prev.filter((w) => w.id !== word.id));
     setCurrentInput('');
@@ -381,7 +403,9 @@ export function FallingWords({
         )}
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <label style={{ fontSize: 14, opacity: 0.8, color: theme.text }}>Speed:</label>
+          <label style={{ fontSize: 14, opacity: 0.8, color: theme.text }}>
+            Speed:
+          </label>
           <input
             type="range"
             min="0.5"
@@ -397,7 +421,9 @@ export function FallingWords({
         </div>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <label style={{ fontSize: 14, opacity: 0.8, color: theme.text }}>Spawn Rate:</label>
+          <label style={{ fontSize: 14, opacity: 0.8, color: theme.text }}>
+            Spawn Rate:
+          </label>
           <input
             type="range"
             min="0.3"
@@ -412,7 +438,14 @@ export function FallingWords({
           </span>
         </div>
 
-        <div style={{ marginLeft: 'auto', fontSize: 14, opacity: 0.7, color: theme.text }}>
+        <div
+          style={{
+            marginLeft: 'auto',
+            fontSize: 14,
+            opacity: 0.7,
+            color: theme.text,
+          }}
+        >
           Captured: <strong>{captured.length}</strong> words
         </div>
       </div>
@@ -429,9 +462,30 @@ export function FallingWords({
         {/* Falling Words */}
         {words.map((word) => {
           const isMatching =
-            currentInput.length > 0 && wordsMatch(word.text, currentInput);
+            currentInput.length > 0 && word.type !== 'decorative' && wordsMatch(word.text, currentInput);
           const age = Date.now() - word.startTime;
           const progress = Math.min(age / word.duration, 1);
+
+          // Decorative elements have different styling
+          if (word.type === 'decorative') {
+            return (
+              <div
+                key={word.id}
+                style={{
+                  position: 'absolute',
+                  left: `${word.x}%`,
+                  top: `${progress * 100}%`,
+                  fontSize: 32,
+                  opacity: 0.4,
+                  userSelect: 'none',
+                  pointerEvents: 'none',
+                  willChange: 'top',
+                }}
+              >
+                {word.text}
+              </div>
+            );
+          }
 
           return (
             <div
@@ -447,7 +501,10 @@ export function FallingWords({
                   : word.type === 'special'
                   ? theme.colors.backgroundTertiary
                   : theme.colors.primary,
-                color: word.type === 'special' ? theme.colors.textSecondary : theme.colors.text,
+                color:
+                  word.type === 'special'
+                    ? theme.colors.textSecondary
+                    : theme.colors.text,
                 borderRadius: 12,
                 fontSize: 18,
                 fontWeight: 600,
@@ -470,10 +527,15 @@ export function FallingWords({
             >
               {isMatching ? (
                 <>
-                  <span style={{ color: theme.colors.success, fontWeight: 700 }}>
+                  <span
+                    style={{ color: theme.colors.success, fontWeight: 700 }}
+                  >
                     {currentInput}
                   </span>
-                  <span style={{ opacity: 0.5, color: theme.background }}> ({word.text})</span>
+                  <span style={{ opacity: 0.5, color: theme.background }}>
+                    {' '}
+                    ({word.text})
+                  </span>
                 </>
               ) : (
                 word.text
@@ -520,7 +582,14 @@ export function FallingWords({
             overflowY: 'auto',
           }}
         >
-          <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 8, color: theme.text }}>
+          <div
+            style={{
+              fontSize: 12,
+              opacity: 0.6,
+              marginBottom: 8,
+              color: theme.text,
+            }}
+          >
             Captured words:
           </div>
           <div style={{ fontSize: 16, lineHeight: 1.6, color: theme.primary }}>
@@ -545,7 +614,14 @@ export function FallingWords({
             border: `2px solid ${theme.secondary}`,
           }}
         >
-          <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 4, color: theme.text }}>
+          <div
+            style={{
+              fontSize: 12,
+              opacity: 0.6,
+              marginBottom: 4,
+              color: theme.text,
+            }}
+          >
             Typing:
           </div>
           <span style={{ color: theme.primary }}>{currentInput}</span>

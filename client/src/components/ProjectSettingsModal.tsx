@@ -295,8 +295,13 @@ export function ProjectSettingsModal({
                       style={{
                         padding: '8px 12px',
                         background:
-                          project.cast.length > 1 ? '#ef4444' : theme.colors.border,
-                        color: project.cast.length > 1 ? theme.colors.text : theme.colors.textSecondary,
+                          project.cast.length > 1
+                            ? '#ef4444'
+                            : theme.colors.border,
+                        color:
+                          project.cast.length > 1
+                            ? theme.colors.text
+                            : theme.colors.textSecondary,
                         border: 'none',
                         borderRadius: 6,
                         fontSize: 12,

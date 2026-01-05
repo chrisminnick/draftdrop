@@ -161,7 +161,9 @@ export function ProfilePage() {
               Account Information
             </h2>
             <div style={{ marginBottom: '12px' }}>
-              <div style={{ fontSize: '14px', color: theme.colors.textSecondary }}>
+              <div
+                style={{ fontSize: '14px', color: theme.colors.textSecondary }}
+              >
                 Email
               </div>
               <div
@@ -175,7 +177,9 @@ export function ProfilePage() {
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '14px', color: theme.colors.textSecondary }}>
+              <div
+                style={{ fontSize: '14px', color: theme.colors.textSecondary }}
+              >
                 Role
               </div>
               <div
@@ -369,7 +373,9 @@ export function ProfilePage() {
               style={{
                 width: '100%',
                 padding: '12px',
-                background: loading ? theme.colors.textSecondary : theme.colors.primary,
+                background: loading
+                  ? theme.colors.textSecondary
+                  : theme.colors.primary,
                 color: theme.colors.text,
                 border: 'none',
                 borderRadius: '6px',

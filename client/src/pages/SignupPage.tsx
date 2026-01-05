@@ -64,10 +64,23 @@ export function SignupPage() {
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <img src={logo} alt="DraftDrop" style={{ height: '60px' }} />
         </div>
-        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700, color: theme.colors.text }}>
+        <h1
+          style={{
+            marginBottom: '8px',
+            fontSize: '28px',
+            fontWeight: 700,
+            color: theme.colors.text,
+          }}
+        >
           Create Account
         </h1>
-        <p style={{ marginBottom: '32px', color: theme.colors.textSecondary, fontSize: '14px' }}>
+        <p
+          style={{
+            marginBottom: '32px',
+            color: theme.colors.textSecondary,
+            fontSize: '14px',
+          }}
+        >
           Start your writing journey with DraftDrop
         </p>
 
@@ -216,7 +229,9 @@ export function SignupPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? theme.colors.textSecondary : theme.colors.primary,
+              background: loading
+                ? theme.colors.textSecondary
+                : theme.colors.primary,
               color: theme.colors.text,
               border: 'none',
               borderRadius: '6px',
@@ -230,7 +245,13 @@ export function SignupPage() {
           </button>
         </form>
 
-        <div style={{ textAlign: 'center', fontSize: '14px', color: theme.colors.textSecondary }}>
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: '14px',
+            color: theme.colors.textSecondary,
+          }}
+        >
           Already have an account?{' '}
           <Link
             to="/login"

@@ -51,10 +51,23 @@ export function LoginPage() {
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <img src={logo} alt="DraftDrop" style={{ height: '60px' }} />
         </div>
-        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700, color: theme.colors.text }}>
+        <h1
+          style={{
+            marginBottom: '8px',
+            fontSize: '28px',
+            fontWeight: 700,
+            color: theme.colors.text,
+          }}
+        >
           Welcome Back
         </h1>
-        <p style={{ marginBottom: '32px', color: theme.colors.textSecondary, fontSize: '14px' }}>
+        <p
+          style={{
+            marginBottom: '32px',
+            color: theme.colors.textSecondary,
+            fontSize: '14px',
+          }}
+        >
           Sign in to continue to DraftDrop
         </p>
 
@@ -142,7 +155,9 @@ export function LoginPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? theme.colors.textSecondary : theme.colors.primary,
+              background: loading
+                ? theme.colors.textSecondary
+                : theme.colors.primary,
               color: theme.colors.text,
               border: 'none',
               borderRadius: '6px',

@@ -139,8 +139,12 @@ export function NewProjectPage() {
                 fontSize: 16,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = theme.colors.primary)}
-              onBlur={(e) => (e.currentTarget.style.borderColor = theme.colors.border)}
+              onFocus={(e) =>
+                (e.currentTarget.style.borderColor = theme.colors.primary)
+              }
+              onBlur={(e) =>
+                (e.currentTarget.style.borderColor = theme.colors.border)
+              }
             />
           </div>
 
@@ -172,8 +176,12 @@ export function NewProjectPage() {
                 fontSize: 16,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = theme.colors.primary)}
-              onBlur={(e) => (e.currentTarget.style.borderColor = theme.colors.border)}
+              onFocus={(e) =>
+                (e.currentTarget.style.borderColor = theme.colors.primary)
+              }
+              onBlur={(e) =>
+                (e.currentTarget.style.borderColor = theme.colors.border)
+              }
             />
           </div>
 
@@ -213,7 +221,9 @@ export function NewProjectPage() {
                     onFocus={(e) =>
                       (e.currentTarget.style.borderColor = theme.colors.primary)
                     }
-                    onBlur={(e) => (e.currentTarget.style.borderColor = theme.colors.border)}
+                    onBlur={(e) =>
+                      (e.currentTarget.style.borderColor = theme.colors.border)
+                    }
                   />
                   {characters.length > 2 && (
                     <button
@@ -265,7 +275,9 @@ export function NewProjectPage() {
             style={{
               marginTop: 16,
               padding: '16px',
-              background: creating ? theme.colors.textTertiary : theme.colors.primary,
+              background: creating
+                ? theme.colors.textTertiary
+                : theme.colors.primary,
               color: theme.colors.text,
               border: 'none',
               borderRadius: 8,

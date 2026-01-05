@@ -5,12 +5,14 @@ This project uses a modular theming system that allows users to switch between d
 ## 🚀 Quick Start
 
 ### For Users
+
 1. Click your avatar icon in the top-right corner
 2. Click "🎨 Theme" in the menu
 3. Select your preferred theme from the dropdown
 4. Your choice is automatically saved!
 
 ### For Developers
+
 ```tsx
 import { useTheme } from '../contexts/ThemeContext';
 

@@ -50,11 +50,22 @@ export function ForgotPasswordPage() {
         >
           <div style={{ fontSize: '48px', marginBottom: '16px' }}>✓</div>
           <h1
-            style={{ marginBottom: '16px', fontSize: '24px', fontWeight: 700, color: theme.colors.text }}
+            style={{
+              marginBottom: '16px',
+              fontSize: '24px',
+              fontWeight: 700,
+              color: theme.colors.text,
+            }}
           >
             Check Your Email
           </h1>
-          <p style={{ marginBottom: '24px', color: theme.colors.textSecondary, lineHeight: 1.5 }}>
+          <p
+            style={{
+              marginBottom: '24px',
+              color: theme.colors.textSecondary,
+              lineHeight: 1.5,
+            }}
+          >
             If an account exists with that email, we've sent a password reset
             link.
           </p>
@@ -97,10 +108,23 @@ export function ForgotPasswordPage() {
           maxWidth: '400px',
         }}
       >
-        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700, color: theme.colors.text }}>
+        <h1
+          style={{
+            marginBottom: '8px',
+            fontSize: '28px',
+            fontWeight: 700,
+            color: theme.colors.text,
+          }}
+        >
           Reset Password
         </h1>
-        <p style={{ marginBottom: '32px', color: theme.colors.textSecondary, fontSize: '14px' }}>
+        <p
+          style={{
+            marginBottom: '32px',
+            color: theme.colors.textSecondary,
+            fontSize: '14px',
+          }}
+        >
           Enter your email and we'll send you a reset link
         </p>
 
@@ -157,7 +181,9 @@ export function ForgotPasswordPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? theme.colors.textSecondary : theme.colors.primary,
+              background: loading
+                ? theme.colors.textSecondary
+                : theme.colors.primary,
               color: theme.colors.backgroundSecondary,
               border: 'none',
               borderRadius: '6px',
@@ -171,7 +197,13 @@ export function ForgotPasswordPage() {
           </button>
         </form>
 
-        <div style={{ textAlign: 'center', fontSize: '14px', color: theme.colors.textSecondary }}>
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: '14px',
+            color: theme.colors.textSecondary,
+          }}
+        >
           Remember your password?{' '}
           <Link
             to="/login"

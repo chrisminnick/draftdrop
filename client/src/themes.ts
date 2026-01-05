@@ -40,6 +40,7 @@ export interface Theme {
     logo?: string;
     backgroundPattern?: string;
   };
+  decorativeElements?: string[]; // For falling words game
 }
 
 export const themes: Record<string, Theme> = {
@@ -67,6 +68,34 @@ export const themes: Record<string, Theme> = {
       heading:
         '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     },
+    decorativeElements: ['✦', '✧', '◆', '◇', '★'],
+  },
+
+  light: {
+    name: 'Light',
+    colors: {
+      background: '#ffffff',
+      backgroundSecondary: '#f5f5f5',
+      backgroundTertiary: '#e8e8e8',
+      text: '#0a0a0a',
+      textSecondary: '#666666',
+      textTertiary: '#999999',
+      primary: '#1766A3',
+      primaryHover: '#1a75b5',
+      accent: '#3b82f6',
+      border: '#d0d0d0',
+      borderFocus: '#1766A3',
+      error: '#cc0000',
+      errorBackground: '#fff5f5',
+      success: '#10b981',
+      overlay: 'rgba(255, 255, 255, 0.9)',
+    },
+    fonts: {
+      body: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      heading:
+        '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    },
+    decorativeElements: ['✦', '✧', '◆', '◇', '★'],
   },
 
   spring: {
@@ -93,6 +122,7 @@ export const themes: Record<string, Theme> = {
       heading:
         '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     },
+    decorativeElements: ['🌸', '🌺', '🌼', '🌻', '🌷', '🌹'],
   },
 
   winter: {
@@ -118,6 +148,7 @@ export const themes: Record<string, Theme> = {
       body: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       heading: 'Georgia, "Times New Roman", serif',
     },
+    decorativeElements: ['❄', '❅', '❆', '⛄', '☃'],
   },
 
   catsAndDogs: {
@@ -143,6 +174,7 @@ export const themes: Record<string, Theme> = {
       body: '"Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive',
       heading: '"Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive',
     },
+    decorativeElements: ['🐱', '🐶', '🐕', '🐈', '🦮', '🐩'],
   },
 };
 

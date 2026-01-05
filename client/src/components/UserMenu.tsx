@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -9,9 +9,26 @@ export function UserMenu() {
   const { currentTheme, theme, setTheme, availableThemes } = useTheme();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showThemeMenu, setShowThemeMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+        setShowThemeMenu(false);
+      }
+    }
+
+    if (showUserMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [showUserMenu]);
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative' }} ref={menuRef}>
       <button
         onClick={() => setShowUserMenu(!showUserMenu)}
         style={{
@@ -103,6 +120,7 @@ export function UserMenu() {
                     onClick={() => {
                       setTheme(themeName);
                       setShowThemeMenu(false);
+                      setShowUserMenu(false);
                     }}
                     style={{
                       width: '100%',

@@ -5,6 +5,7 @@ This document tracks the progress of migrating all components to use the theming
 ## ✅ Completed Components
 
 ### Pages
+
 - [x] LoginPage.tsx
 - [x] SignupPage.tsx
 - [x] ForgotPasswordPage.tsx
@@ -17,6 +18,7 @@ This document tracks the progress of migrating all components to use the theming
 - [x] AdminPage.tsx
 
 ### Components
+
 - [x] UserMenu.tsx
 - [x] ProjectSettingsModal.tsx
 - [x] SceneSettingsModal.tsx
@@ -25,9 +27,11 @@ This document tracks the progress of migrating all components to use the theming
 - [x] WordPackSelector.tsx
 
 ### Games
+
 - [x] FallingWords.tsx
 
 ### Infrastructure
+
 - [x] ThemeContext.tsx (created)
 - [x] themes.ts (created)
 - [x] styles.css (created)
@@ -37,10 +41,12 @@ This document tracks the progress of migrating all components to use the theming
 ## Components That Don't Need Theming
 
 ### Utility Components
+
 - [ ] ProtectedRoute.tsx - No visual rendering, just route protection
 - [ ] wordPacks.ts - Data file, not a component
 
 ### Example/Documentation
+
 - [x] ExampleThemedComponent.tsx - Already themed (example code)
 - [x] ThemePreview.tsx - Already themed (theme selector)
 
@@ -54,25 +60,30 @@ This document tracks the progress of migrating all components to use the theming
 ## Theme Features Implemented
 
 ✅ Four themes available:
+
 - Dark (original)
 - Spring (light green)
 - Winter (cool blues)
 - Cats & Dogs (playful warm)
 
 ✅ User theme selection:
+
 - Theme selector in UserMenu
 - Persists to localStorage
 - Instant theme switching
 
 ✅ CSS Variables:
+
 - All theme colors available as CSS variables
 - Automatically updated on theme change
 
 ✅ Helper utilities:
+
 - createThemedStyles() for common patterns
 - Documented examples in ExampleThemedComponent.tsx
 
 ✅ Documentation:
+
 - THEMING.md with comprehensive guide
 - Migration examples
 - Best practices

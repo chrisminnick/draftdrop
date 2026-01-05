@@ -67,10 +67,23 @@ export function ResetPasswordPage() {
           maxWidth: '400px',
         }}
       >
-        <h1 style={{ marginBottom: '8px', fontSize: '28px', fontWeight: 700, color: theme.colors.text }}>
+        <h1
+          style={{
+            marginBottom: '8px',
+            fontSize: '28px',
+            fontWeight: 700,
+            color: theme.colors.text,
+          }}
+        >
           Set New Password
         </h1>
-        <p style={{ marginBottom: '32px', color: theme.colors.textSecondary, fontSize: '14px' }}>
+        <p
+          style={{
+            marginBottom: '32px',
+            color: theme.colors.textSecondary,
+            fontSize: '14px',
+          }}
+        >
           Choose a strong password for your account
         </p>
 
@@ -158,7 +171,9 @@ export function ResetPasswordPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: loading ? theme.colors.textSecondary : theme.colors.primary,
+              background: loading
+                ? theme.colors.textSecondary
+                : theme.colors.primary,
               color: theme.colors.backgroundSecondary,
               border: 'none',
               borderRadius: '6px',
