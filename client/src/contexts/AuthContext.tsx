@@ -6,7 +6,7 @@ import React, {
   ReactNode,
 } from 'react';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export interface User {
   id: string;
@@ -25,10 +25,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => void;
-  updateProfile: (data: {
-    name?: string;
-    avatar?: string;
-  }) => Promise<void>;
+  updateProfile: (data: { name?: string; avatar?: string }) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (token: string, newPassword: string) => Promise<void>;
   isAdmin: boolean;
@@ -123,10 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const updateProfile = async (data: {
-    name?: string;
-    avatar?: string;
-  }) => {
+  const updateProfile = async (data: { name?: string; avatar?: string }) => {
     if (!token) throw new Error('Not authenticated');
 
     const response = await fetch(`${API_URL}/auth/profile`, {

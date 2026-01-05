@@ -355,8 +355,11 @@ export function ProfilePage() {
             >
               Forgot Password?
             </h3>
-            <p style={{ fontSize: '14px', color: '#666', marginBottom: '12px' }}>
-              Use the forgot password link on the login page to reset your password.
+            <p
+              style={{ fontSize: '14px', color: '#666', marginBottom: '12px' }}
+            >
+              Use the forgot password link on the login page to reset your
+              password.
             </p>
           </div>
         </div>

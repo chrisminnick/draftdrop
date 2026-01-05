@@ -11,7 +11,10 @@ export async function sendPasswordResetEmail(
   resetToken: string
 ): Promise<void> {
   if (!env.SENDGRID_API_KEY) {
-    console.log('⚠️  SendGrid not configured. Password reset token:', resetToken);
+    console.log(
+      '⚠️  SendGrid not configured. Password reset token:',
+      resetToken
+    );
     return;
   }
 
