@@ -132,12 +132,14 @@ export function PlayPage() {
           <button
             onClick={() => navigate('/')}
             style={{
-              background: 'none',
+              padding: '8px 20px',
+              background: theme.colors.backgroundTertiary,
+              color: theme.colors.text,
               border: 'none',
-              color: theme.colors.primary,
-              fontSize: 14,
+              borderRadius: 8,
               cursor: 'pointer',
-              padding: 0,
+              fontWeight: 600,
+              fontSize: 14,
             }}
           >
             ← Projects
@@ -149,11 +151,15 @@ export function PlayPage() {
               fontWeight: 700,
               color: theme.colors.text,
             }}
+            className="project-title"
           >
-            Play
+            {project?.title || 'Play'}
           </h1>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: 16 }}
+          className="header-actions"
+        >
           <button
             onClick={() => navigate(`/project/${projectId}/write`)}
             style={{

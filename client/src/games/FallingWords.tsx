@@ -125,10 +125,17 @@ export function FallingWords({
 
   const spawnWord = (forceSpecial = false): Word => {
     // 15% chance of decorative element if available
-    if (!forceSpecial && theme.decorativeElements && theme.decorativeElements.length > 0 && Math.random() < 0.15) {
+    if (
+      !forceSpecial &&
+      theme.decorativeElements &&
+      theme.decorativeElements.length > 0 &&
+      Math.random() < 0.15
+    ) {
       return {
         id: Math.random().toString(36).substr(2, 9),
-        text: theme.decorativeElements[Math.floor(Math.random() * theme.decorativeElements.length)],
+        text: theme.decorativeElements[
+          Math.floor(Math.random() * theme.decorativeElements.length)
+        ],
         x: Math.random() * 70 + 15, // 15-85%
         startTime: Date.now(),
         duration: 10000 / speed, // Slower fall for decorative elements
@@ -243,8 +250,8 @@ export function FallingWords({
         // If we have current input, try to match it to a falling word
         if (currentInput.length > 0) {
           // Find exact match or stem match (excluding decorative elements)
-          const matchedWord = words.find((w) =>
-            w.type !== 'decorative' && wordsMatch(w.text, currentInput)
+          const matchedWord = words.find(
+            (w) => w.type !== 'decorative' && wordsMatch(w.text, currentInput)
           );
 
           if (matchedWord) {
@@ -326,7 +333,7 @@ export function FallingWords({
   const handleWordClick = (word: Word) => {
     // Only capture non-decorative words
     if (word.type === 'decorative') return;
-    
+
     setCaptured((prev) => [...prev, word.text + ' ']);
     setWords((prev) => prev.filter((w) => w.id !== word.id));
     setCurrentInput('');
@@ -462,7 +469,9 @@ export function FallingWords({
         {/* Falling Words */}
         {words.map((word) => {
           const isMatching =
-            currentInput.length > 0 && word.type !== 'decorative' && wordsMatch(word.text, currentInput);
+            currentInput.length > 0 &&
+            word.type !== 'decorative' &&
+            wordsMatch(word.text, currentInput);
           const age = Date.now() - word.startTime;
           const progress = Math.min(age / word.duration, 1);
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { Editor } from '../components/Editor';
@@ -27,12 +27,15 @@ export function WritePage() {
   const navigate = useNavigate();
   const { token } = useAuth();
   const { theme } = useTheme();
+  const { projects } = useAppStore();
   const [loading, setLoading] = useState(true);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [cards, setCards] = useState<any[]>([]);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [showInbox, setShowInbox] = useState(false);
   const [editingScene, setEditingScene] = useState<Scene | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+  const saveTimeoutRef = useRef<NodeJS.Timeout>();
 
   const loadScenes = async () => {
     if (!projectId || !token) {
@@ -151,23 +154,96 @@ export function WritePage() {
   const updateSceneText = async (sceneId: string, text: string) => {
     if (!token) return;
 
+    // Immediately update local state for responsive UI
+    setScenes((prev) =>
+      prev.map((s) => (s.id === sceneId ? { ...s, text } : s))
+    );
+
+    // Clear existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Set status to unsaved
+    setSaveStatus('unsaved');
+
+    // Debounce the API call - save after 2 seconds of no typing
+    saveTimeoutRef.current = setTimeout(async () => {
+      setSaveStatus('saving');
+      try {
+        await fetch(`${API_URL}/scenes/${sceneId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ text }),
+        });
+        setSaveStatus('saved');
+        // Auto-hide "saved" status after 2 seconds
+        setTimeout(() => {
+          setSaveStatus('saved');
+        }, 2000);
+      } catch (error) {
+        console.error('Failed to update scene:', error);
+        setSaveStatus('unsaved');
+      }
+    }, 2000); // Wait 2 seconds after last keystroke
+  };
+
+  // Manual save function
+  const saveNow = useCallback(async () => {
+    if (!activeSceneId || !token || saveStatus === 'saved') return;
+
+    // Clear any pending debounced save
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    const scene = scenes.find((s) => s.id === activeSceneId);
+    if (!scene) return;
+
+    setSaveStatus('saving');
     try {
-      await fetch(`${API_URL}/scenes/${sceneId}`, {
+      await fetch(`${API_URL}/scenes/${activeSceneId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text: scene.text }),
       });
-      // Optimistically update local state
-      setScenes((prev) =>
-        prev.map((s) => (s.id === sceneId ? { ...s, text } : s))
-      );
+      setSaveStatus('saved');
+      setTimeout(() => {
+        setSaveStatus('saved');
+      }, 2000);
     } catch (error) {
-      console.error('Failed to update scene:', error);
+      console.error('Failed to save scene:', error);
+      setSaveStatus('unsaved');
     }
-  };
+  }, [activeSceneId, token, scenes, saveStatus]);
+
+  // Clean up timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Keyboard shortcut for saving (Ctrl+S / Cmd+S)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        saveNow();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [saveNow]);
 
   const updateSceneMetadata = async (
     sceneId: string,
@@ -194,6 +270,7 @@ export function WritePage() {
   const unusedCards = cards.filter(
     (c) => c.status === 'inbox' || c.status === 'pinned'
   );
+  const project = projects.find((p) => p.id === projectId);
 
   if (loading) {
     return (
@@ -235,12 +312,14 @@ export function WritePage() {
           <button
             onClick={() => navigate('/')}
             style={{
-              background: 'none',
+              padding: '8px 20px',
+              background: theme.colors.backgroundTertiary,
+              color: theme.colors.text,
               border: 'none',
-              color: theme.colors.primary,
-              fontSize: 14,
+              borderRadius: 8,
               cursor: 'pointer',
-              padding: 0,
+              fontWeight: 600,
+              fontSize: 14,
             }}
           >
             ← Projects
@@ -252,11 +331,61 @@ export function WritePage() {
               fontWeight: 700,
               color: theme.colors.text,
             }}
+            className="project-title"
           >
-            Write
+            {project?.title || 'Write'}
           </h1>
         </div>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div
+          style={{ display: 'flex', gap: 12, alignItems: 'center' }}
+          className="header-actions"
+        >
+          {/* Save status indicator */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 16px',
+              fontSize: 14,
+              color: theme.colors.textSecondary,
+            }}
+          >
+            {saveStatus === 'saving' && (
+              <>
+                <span style={{ opacity: 0.7 }}>●</span>
+                <span>Saving...</span>
+              </>
+            )}
+            {saveStatus === 'unsaved' && (
+              <>
+                <span style={{ color: theme.colors.error }}>●</span>
+                <span>Unsaved</span>
+                <button
+                  onClick={saveNow}
+                  style={{
+                    padding: '4px 12px',
+                    background: theme.colors.primary,
+                    color: theme.colors.text,
+                    border: 'none',
+                    borderRadius: 6,
+                    cursor: 'pointer',
+                    fontSize: 12,
+                    fontWeight: 600,
+                  }}
+                  title="Save now (Ctrl+S)"
+                >
+                  Save
+                </button>
+              </>
+            )}
+            {saveStatus === 'saved' && (
+              <>
+                <span style={{ color: theme.colors.success }}>●</span>
+                <span>Saved</span>
+              </>
+            )}
+          </div>
           <button
             onClick={() => setShowInbox(!showInbox)}
             style={{
