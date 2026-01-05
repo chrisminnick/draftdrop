@@ -8,6 +8,8 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 type InboxProps = {
   sceneId: string;
   onClose: () => void;
+  onSceneUpdate?: () => void;
+  onCardsUpdate?: () => void;
 };
 
 interface ServerCard {
@@ -24,7 +26,12 @@ interface ServerCard {
   updatedAt: string;
 }
 
-export function Inbox({ sceneId, onClose }: InboxProps) {
+export function Inbox({
+  sceneId,
+  onClose,
+  onSceneUpdate,
+  onCardsUpdate,
+}: InboxProps) {
   const { projectId } = useParams<{ projectId: string }>();
   const { token } = useAuth();
   const { appendCardToScene } = useAppStore();
@@ -138,6 +145,8 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
       // Reload cards and notify parent to reload scene
       await loadCards();
       await appendCardToScene(sceneId, cardId); // This will update local IndexedDB
+      onSceneUpdate?.(); // Notify parent to refresh scene data
+      onCardsUpdate?.(); // Notify parent to refresh cards data
     } catch (error) {
       console.error('Failed to insert card:', error);
     }

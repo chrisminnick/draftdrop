@@ -421,7 +421,7 @@ export function FallingWords({
           flex: 1,
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%)',
+          background: '#0f0f0f',
         }}
       >
         {/* Falling Words */}
@@ -441,7 +441,7 @@ export function FallingWords({
                 top: `${progress * 100}%`,
                 padding: '12px 20px',
                 background: isMatching
-                  ? '#FD5614'
+                  ? '#0e7490'
                   : word.type === 'special'
                   ? '#333'
                   : '#0d9488',
@@ -452,17 +452,17 @@ export function FallingWords({
                 cursor: 'pointer',
                 userSelect: 'none',
                 border: isMatching
-                  ? '3px solid #fff'
+                  ? '2px solid #14b8a6'
                   : word.type === 'special'
                   ? '2px solid #555'
                   : '2px solid #14b8a6',
                 boxShadow: isMatching
-                  ? '0 0 20px rgba(59, 130, 246, 0.5)'
+                  ? '0 4px 12px rgba(20, 184, 166, 0.4)'
                   : word.type === 'special'
                   ? '0 4px 12px rgba(0,0,0,0.3)'
                   : '0 4px 12px rgba(20, 184, 166, 0.3)',
                 transition: isMatching ? 'all 0.1s ease' : 'none',
-                transform: isMatching ? 'scale(1.1)' : 'scale(1)',
+                transform: isMatching ? 'scale(1.05)' : 'scale(1)',
                 willChange: 'top',
               }}
             >

@@ -18,6 +18,15 @@ sceneRoutes.get('/project/:projectId', async (req: AuthedRequest, res) => {
   res.json(scenes);
 });
 
+sceneRoutes.get('/:id', async (req: AuthedRequest, res) => {
+  const scene = await Scene.findOne({
+    _id: req.params.id,
+    userId: req.userId,
+  });
+  if (!scene) return res.status(404).json({ error: 'Scene not found' });
+  res.json(scene);
+});
+
 sceneRoutes.post('/project/:projectId', async (req: AuthedRequest, res) => {
   const schema = z.object({ title: z.string().optional() });
   const parsed = schema.safeParse(req.body);

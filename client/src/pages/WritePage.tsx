@@ -417,7 +417,12 @@ export function WritePage() {
 
         {/* Inbox */}
         {showInbox && activeScene && (
-          <Inbox sceneId={activeScene.id} onClose={() => setShowInbox(false)} />
+          <Inbox
+            sceneId={activeScene.id}
+            onClose={() => setShowInbox(false)}
+            onSceneUpdate={loadScenes}
+            onCardsUpdate={loadCards}
+          />
         )}
       </div>
 

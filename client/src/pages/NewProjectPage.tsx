@@ -263,9 +263,7 @@ export function NewProjectPage() {
             style={{
               marginTop: 16,
               padding: '16px',
-              background: creating
-                ? '#666'
-                : 'linear-gradient(135deg, #1766A3 0%, #FD5614 100%)',
+              background: creating ? '#666' : '#1766A3',
               color: '#fff',
               border: 'none',
               borderRadius: 8,

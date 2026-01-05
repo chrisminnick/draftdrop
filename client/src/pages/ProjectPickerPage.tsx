@@ -171,7 +171,7 @@ export function ProjectPickerPage() {
           style={{
             width: '100%',
             padding: '24px',
-            background: 'linear-gradient(135deg, #1766A3 0%, #FD5614 100%)',
+            background: '#1766A3',
             color: '#fff',
             border: 'none',
             borderRadius: 12,
