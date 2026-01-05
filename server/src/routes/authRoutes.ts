@@ -123,37 +123,53 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
 });
 
 authRoutes.post('/forgot-password', async (req, res) => {
-  const schema = z.object({ email: z.string().email() });
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success)
-    return res.status(400).json({ error: parsed.error.message });
+  try {
+    const schema = z.object({ email: z.string().email() });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success)
+      return res.status(400).json({ error: parsed.error.message });
 
-  const { email } = parsed.data;
-  const user = await User.findOne({ email });
+    const { email } = parsed.data;
 
-  // Always return success to prevent email enumeration
-  if (!user) {
-    return res.json({
-      message: 'If that email exists, a reset link has been sent',
+    // Generate reset token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour
+
+    // Use findOneAndUpdate to avoid timestamp validation issues
+    const user = await User.findOneAndUpdate(
+      { email },
+      {
+        $set: {
+          resetToken,
+          resetTokenExpiry,
+        },
+      },
+      { new: true }
+    );
+
+    // Always return success to prevent email enumeration
+    if (!user) {
+      return res.json({
+        message: 'If that email exists, a reset link has been sent',
+      });
+    }
+
+    // Send password reset email
+    try {
+      const { sendPasswordResetEmail } = await import('../email.js');
+      await sendPasswordResetEmail(email, resetToken);
+    } catch (error) {
+      console.error('Email send error:', error);
+      // Don't reveal email send errors to prevent enumeration
+    }
+
+    res.json({ message: 'If that email exists, a reset link has been sent' });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    return res.status(500).json({
+      error: 'An error occurred processing your request',
     });
   }
-
-  // Generate reset token
-  const resetToken = crypto.randomBytes(32).toString('hex');
-  user.resetToken = resetToken;
-  user.resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour
-  await user.save();
-
-  // Send password reset email
-  try {
-    const { sendPasswordResetEmail } = await import('../email.js');
-    await sendPasswordResetEmail(email, resetToken);
-  } catch (error) {
-    console.error('Email send error:', error);
-    // Don't reveal email send errors to prevent enumeration
-  }
-
-  res.json({ message: 'If that email exists, a reset link has been sent' });
 });
 
 authRoutes.post('/reset-password', async (req, res) => {
