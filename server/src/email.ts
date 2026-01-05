@@ -36,6 +36,15 @@ export async function sendPasswordResetEmail(
         <p style="color: #999; font-size: 12px;">DraftDrop - Your AI-Powered Writing Assistant</p>
       </div>
     `,
+    trackingSettings: {
+      clickTracking: {
+        enable: false,
+        enableText: false,
+      },
+      openTracking: {
+        enable: false,
+      },
+    },
   };
 
   try {
