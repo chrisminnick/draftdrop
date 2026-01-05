@@ -92,20 +92,20 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
       return res.status(400).json({ error: parsed.error.message });
 
     const { name, avatar } = parsed.data;
-    const user = await User.findById(req.userId);
+
+    // Build update object
+    const updateData: any = {};
+    if (name !== undefined) updateData.name = name;
+    if (avatar !== undefined) updateData.avatar = avatar;
+
+    // Use findByIdAndUpdate to avoid timestamp validation issues
+    const user = await User.findByIdAndUpdate(
+      req.userId,
+      { $set: updateData },
+      { new: true, runValidators: false }
+    ).select('-passwordHash -resetToken -resetTokenExpiry');
+
     if (!user) return res.status(404).json({ error: 'User not found' });
-
-    // Update name if provided
-    if (name !== undefined) {
-      user.name = name;
-    }
-
-    // Update avatar if provided
-    if (avatar !== undefined) {
-      user.avatar = avatar;
-    }
-
-    await user.save();
 
     res.json({
       id: user._id,
@@ -116,8 +116,8 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
     });
   } catch (error) {
     console.error('Profile update error:', error);
-    return res.status(500).json({ 
-      error: error instanceof Error ? error.message : 'Profile update failed' 
+    return res.status(500).json({
+      error: error instanceof Error ? error.message : 'Profile update failed',
     });
   }
 });
