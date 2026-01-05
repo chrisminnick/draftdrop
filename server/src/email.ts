@@ -1,10 +1,4 @@
-import sgMail from '@sendgrid/mail';
 import { env } from './env.js';
-
-// Initialize SendGrid
-if (env.SENDGRID_API_KEY) {
-  sgMail.setApiKey(env.SENDGRID_API_KEY);
-}
 
 export async function sendPasswordResetEmail(
   toEmail: string,
@@ -17,6 +11,10 @@ export async function sendPasswordResetEmail(
     );
     return;
   }
+
+  // Lazy load SendGrid to avoid import issues
+  const sgMail = (await import('@sendgrid/mail')).default;
+  sgMail.setApiKey(env.SENDGRID_API_KEY);
 
   const resetUrl = `${env.CLIENT_ORIGIN}/reset-password?token=${resetToken}`;
 
