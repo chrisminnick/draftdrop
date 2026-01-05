@@ -89,8 +89,58 @@ export function Inbox({ sceneId, onClose }: InboxProps) {
   });
 
   const handleInsertCard = async (cardId: string) => {
-    await appendCardToScene(sceneId, cardId);
-    await loadCards();
+    const card = cards.find((c) => c.id === cardId);
+    if (!card || !token) return;
+
+    try {
+      // Get the current scene
+      const sceneResponse = await fetch(`${API_URL}/scenes/${sceneId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!sceneResponse.ok) {
+        console.error('Failed to fetch scene');
+        return;
+      }
+
+      const scene = await sceneResponse.json();
+
+      // Determine content to append
+      const content =
+        card.type === 'stream' && card.contentMeta?.stitched
+          ? card.contentMeta.stitched
+          : card.content;
+
+      // Update scene with appended content
+      const newText = scene.text + (scene.text ? '\n\n' : '') + content;
+
+      await fetch(`${API_URL}/scenes/${sceneId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ text: newText }),
+      });
+
+      // Mark card as used
+      await fetch(`${API_URL}/cards/${cardId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: 'used' }),
+      });
+
+      // Reload cards and notify parent to reload scene
+      await loadCards();
+      await appendCardToScene(sceneId, cardId); // This will update local IndexedDB
+    } catch (error) {
+      console.error('Failed to insert card:', error);
+    }
   };
 
   const handleTogglePin = async (cardId: string) => {
