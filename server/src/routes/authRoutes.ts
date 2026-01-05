@@ -4,7 +4,6 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { User } from '../models/User.js';
 import { signToken, requireAuth, type AuthedRequest } from '../auth.js';
-import { sendPasswordResetEmail } from '../email.js';
 
 export const authRoutes = express.Router();
 
@@ -140,6 +139,7 @@ authRoutes.post('/forgot-password', async (req, res) => {
 
   // Send password reset email
   try {
+    const { sendPasswordResetEmail } = await import('../email.js');
     await sendPasswordResetEmail(email, resetToken);
   } catch (error) {
     console.error('Email send error:', error);
