@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { User } from '../models/User.js';
 import { signToken, requireAuth, type AuthedRequest } from '../auth.js';
+import { sendPasswordResetEmail } from '../email.js';
 
 export const authRoutes = express.Router();
 
@@ -85,14 +86,12 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
   const schema = z.object({
     name: z.string().optional(),
     avatar: z.string().optional(),
-    currentPassword: z.string().optional(),
-    newPassword: z.string().min(8).optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success)
     return res.status(400).json({ error: parsed.error.message });
 
-  const { name, avatar, currentPassword, newPassword } = parsed.data;
+  const { name, avatar } = parsed.data;
   const user = await User.findById(req.userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
@@ -104,14 +103,6 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
   // Update avatar if provided
   if (avatar !== undefined) {
     user.avatar = avatar;
-  }
-
-  // Update password if both current and new are provided
-  if (currentPassword && newPassword) {
-    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!ok)
-      return res.status(401).json({ error: 'Current password is incorrect' });
-    user.passwordHash = await bcrypt.hash(newPassword, 12);
   }
 
   await user.save();
@@ -147,10 +138,13 @@ authRoutes.post('/forgot-password', async (req, res) => {
   user.resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour
   await user.save();
 
-  // TODO: Send email with reset link
-  // For now, we'll just return the token in development
-  // In production, this should send an email
-  console.log(`Password reset token for ${email}: ${resetToken}`);
+  // Send password reset email
+  try {
+    await sendPasswordResetEmail(email, resetToken);
+  } catch (error) {
+    console.error('Email send error:', error);
+    // Don't reveal email send errors to prevent enumeration
+  }
 
   res.json({ message: 'If that email exists, a reset link has been sent' });
 });

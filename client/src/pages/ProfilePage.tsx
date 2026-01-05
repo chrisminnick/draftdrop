@@ -49,9 +49,6 @@ export function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
   const [name, setName] = useState(user?.name || '');
   const [avatar, setAvatar] = useState(user?.avatar || '👤');
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -61,35 +58,12 @@ export function ProfilePage() {
     e.preventDefault();
     setError('');
     setSuccess('');
-
-    // Validate password change if attempting
-    if (newPassword || currentPassword) {
-      if (!currentPassword) {
-        setError('Current password is required to change password');
-        return;
-      }
-      if (!newPassword) {
-        setError('New password is required');
-        return;
-      }
-      if (newPassword.length < 8) {
-        setError('New password must be at least 8 characters');
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        setError('New passwords do not match');
-        return;
-      }
-    }
-
     setLoading(true);
 
     try {
       const updateData: {
         name?: string;
         avatar?: string;
-        currentPassword?: string;
-        newPassword?: string;
       } = {};
 
       if (name !== user?.name) {
@@ -100,16 +74,8 @@ export function ProfilePage() {
         updateData.avatar = avatar;
       }
 
-      if (currentPassword && newPassword) {
-        updateData.currentPassword = currentPassword;
-        updateData.newPassword = newPassword;
-      }
-
       await updateProfile(updateData);
       setSuccess('Profile updated successfully');
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Update failed');
     } finally {
@@ -354,98 +320,6 @@ export function ProfilePage() {
               </div>
             </div>
 
-            <h3
-              style={{
-                fontSize: '16px',
-                fontWeight: 600,
-                marginTop: '32px',
-                marginBottom: '16px',
-              }}
-            >
-              Change Password
-            </h3>
-
-            <div style={{ marginBottom: '16px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                }}
-              >
-                Current Password
-              </label>
-              <input
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  border: '1px solid #ddd',
-                  borderRadius: '6px',
-                  fontSize: '14px',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
-
-            <div style={{ marginBottom: '16px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                }}
-              >
-                New Password
-              </label>
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  border: '1px solid #ddd',
-                  borderRadius: '6px',
-                  fontSize: '14px',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
-
-            <div style={{ marginBottom: '24px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                }}
-              >
-                Confirm New Password
-              </label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat new password"
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  border: '1px solid #ddd',
-                  borderRadius: '6px',
-                  fontSize: '14px',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
-
             <button
               type="submit"
               disabled={loading}
@@ -464,6 +338,27 @@ export function ProfilePage() {
               {loading ? 'Updating...' : 'Update Profile'}
             </button>
           </form>
+
+          <div
+            style={{
+              marginTop: '24px',
+              paddingTop: '24px',
+              borderTop: '1px solid #eee',
+            }}
+          >
+            <h3
+              style={{
+                fontSize: '16px',
+                fontWeight: 600,
+                marginBottom: '8px',
+              }}
+            >
+              Forgot Password?
+            </h3>
+            <p style={{ fontSize: '14px', color: '#666', marginBottom: '12px' }}>
+              Use the forgot password link on the login page to reset your password.
+            </p>
+          </div>
         </div>
 
         <div style={{ textAlign: 'center' }}>

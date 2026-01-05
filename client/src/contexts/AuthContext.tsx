@@ -28,8 +28,6 @@ interface AuthContextType {
   updateProfile: (data: {
     name?: string;
     avatar?: string;
-    currentPassword?: string;
-    newPassword?: string;
   }) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (token: string, newPassword: string) => Promise<void>;
@@ -128,8 +126,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = async (data: {
     name?: string;
     avatar?: string;
-    currentPassword?: string;
-    newPassword?: string;
   }) => {
     if (!token) throw new Error('Not authenticated');
 
