@@ -17,7 +17,16 @@ const app = express();
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 
-app.get('/health', (_req, res) => res.json({ ok: true }));
+// Log all requests for debugging
+app.use((req, _res, next) => {
+  console.log(`${req.method} ${req.path}`);
+  next();
+});
+
+app.get('/health', (_req, res) => {
+  console.log('Health check called');
+  return res.json({ ok: true });
+});
 
 app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);
