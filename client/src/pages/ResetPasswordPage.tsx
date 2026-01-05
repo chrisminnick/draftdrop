@@ -55,9 +55,11 @@ export function ResetPasswordPage() {
         alignItems: 'center',
         justifyContent: 'center',
         background: theme.colors.primary,
+        padding: '20px',
       }}
     >
       <div
+        className="auth-container"
         style={{
           background: theme.colors.backgroundSecondary,
           padding: '40px',
@@ -68,6 +70,7 @@ export function ResetPasswordPage() {
         }}
       >
         <h1
+          className="auth-title"
           style={{
             marginBottom: '8px',
             fontSize: '28px',
@@ -78,6 +81,7 @@ export function ResetPasswordPage() {
           Set New Password
         </h1>
         <p
+          className="auth-subtitle"
           style={{
             marginBottom: '32px',
             color: theme.colors.textSecondary,

@@ -35,9 +35,11 @@ export function ForgotPasswordPage() {
           alignItems: 'center',
           justifyContent: 'center',
           background: theme.colors.primary,
+          padding: '20px',
         }}
       >
         <div
+          className="auth-container"
           style={{
             background: theme.colors.backgroundSecondary,
             padding: '40px',
@@ -96,9 +98,11 @@ export function ForgotPasswordPage() {
         alignItems: 'center',
         justifyContent: 'center',
         background: theme.colors.primary,
+        padding: '20px',
       }}
     >
       <div
+        className="auth-container"
         style={{
           background: theme.colors.backgroundSecondary,
           padding: '40px',
@@ -109,6 +113,7 @@ export function ForgotPasswordPage() {
         }}
       >
         <h1
+          className="auth-title"
           style={{
             marginBottom: '8px',
             fontSize: '28px',

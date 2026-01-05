@@ -49,9 +49,11 @@ export function SignupPage() {
         alignItems: 'center',
         justifyContent: 'center',
         background: theme.colors.primary,
+        padding: '20px',
       }}
     >
       <div
+        className="auth-container"
         style={{
           background: theme.colors.backgroundSecondary,
           padding: '40px',
@@ -62,9 +64,10 @@ export function SignupPage() {
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <img src={logo} alt="DraftDrop" style={{ height: '60px' }} />
+          <img src={logo} alt="DraftDrop" className="auth-logo" style={{ height: '60px' }} />
         </div>
         <h1
+          className="auth-title"
           style={{
             marginBottom: '8px',
             fontSize: '28px',
@@ -75,6 +78,7 @@ export function SignupPage() {
           Create Account
         </h1>
         <p
+          className="auth-subtitle"
           style={{
             marginBottom: '32px',
             color: theme.colors.textSecondary,
