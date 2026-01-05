@@ -5,7 +5,15 @@ nixPkgs = ['nodejs_20', 'npm-10_x']
 cmds = ['npm ci']
 
 [phases.build]
-cmds = ['npm run build']
+cmds = [
+  'echo "Building client..."',
+  'npm run build --workspace client',
+  'echo "Building server..."',
+  'npm run build --workspace server',
+  'echo "Build complete! Checking files..."',
+  'ls -la client/dist || echo "Client dist not found!"',
+  'ls -la server/dist || echo "Server dist not found!"'
+]
 
 [start]
 cmd = 'npm start --workspace server'
