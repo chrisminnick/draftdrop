@@ -11,13 +11,6 @@ type EditorProps = {
   onSave?: () => void;
 };
 
-// Convert plain text with \n\n separators to HTML paragraphs
-function textToHtml(text: string): string {
-  if (!text) return '';
-  const paragraphs = text.split('\n\n').filter(Boolean);
-  return paragraphs.map((p) => `<p>${p}</p>`).join('');
-}
-
 export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
   const { theme } = useTheme();
   const editorContainerRef = useRef<HTMLDivElement>(null);
@@ -31,9 +24,9 @@ export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
           'Start writing your novel here...\n\nOr play Falling Words to generate content!',
       }),
     ],
-    content: textToHtml(content),
+    content: content || '<p></p>',
     onUpdate: ({ editor }) => {
-      onChange(editor.getText());
+      onChange(editor.getHTML());
     },
     editorProps: {
       attributes: {
@@ -53,8 +46,8 @@ export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
 
   // Update editor content when prop changes
   useEffect(() => {
-    if (editor && content !== editor.getText()) {
-      editor.commands.setContent(textToHtml(content));
+    if (editor && content !== editor.getHTML()) {
+      editor.commands.setContent(content || '<p></p>');
     }
   }, [content, editor]);
 
