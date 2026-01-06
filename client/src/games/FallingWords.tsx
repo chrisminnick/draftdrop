@@ -140,18 +140,18 @@ export function FallingWords({
     });
   };
 
-  const spawnWord = (forceSpecial = false): Word => {
+  const spawnWord = (forceSpecial = false, existingWords = words): Word => {
     // 15% chance of decorative element if available
     if (
       !forceSpecial &&
       theme.decorativeElements &&
       theme.decorativeElements.length > 0 &&
-      Math.random() < 0.15
+      Math.random() < 0.50
     ) {
       // Find non-overlapping position
       let x = Math.random() * 85 + 5;
       let attempts = 0;
-      while (wouldOverlap(x, words) && attempts < 10) {
+      while (wouldOverlap(x, existingWords) && attempts < 10) {
         x = Math.random() * 85 + 5;
         attempts++;
       }
@@ -176,7 +176,7 @@ export function FallingWords({
     // Find non-overlapping position
     let x = Math.random() * 85 + 5;
     let attempts = 0;
-    while (wouldOverlap(x, words) && attempts < 10) {
+    while (wouldOverlap(x, existingWords) && attempts < 10) {
       x = Math.random() * 85 + 5;
       attempts++;
     }
@@ -201,8 +201,8 @@ export function FallingWords({
     // Ensure at least 1 is a special word
     const initial: Word[] = [];
     for (let i = 0; i < 5; i++) {
-      const word = spawnWord(i < 1 && SPECIAL_WORDS.length > 0);
-      word.startTime = Date.now() - i * spawnInterval * 1000; // Stagger based on spawn interval
+      const word = spawnWord(i < 1 && SPECIAL_WORDS.length > 0, initial);
+      word.startTime = Date.now() - i * 1000; // Stagger by 1 second each
       initial.push(word);
     }
     setWords(initial);
