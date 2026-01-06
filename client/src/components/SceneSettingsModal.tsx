@@ -31,6 +31,7 @@ export function SceneSettingsModal({
   const [locations, setLocations] = useState(scene.tags.locations.join(', '));
   const [tones, setTones] = useState(scene.tags.tones.join(', '));
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const handleSave = () => {
     onSave({
@@ -58,6 +59,16 @@ export function SceneSettingsModal({
     if (confirmDelete) {
       onDelete();
       onClose();
+    }
+  };
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy link:', err);
     }
   };
 
@@ -354,7 +365,28 @@ export function SceneSettingsModal({
                 >
                   Share your public scene on social media
                 </p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <button
+                    onClick={copyToClipboard}
+                    title="Copy link"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '8px 16px',
+                      background: linkCopied ? theme.colors.success : theme.colors.backgroundSecondary,
+                      color: theme.colors.text,
+                      border: `1px solid ${theme.colors.border}`,
+                      borderRadius: 20,
+                      fontSize: 14,
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                      transition: 'background 0.2s',
+                    }}
+                  >
+                    {linkCopied ? '✓ Copied!' : '🔗 Copy Link'}
+                  </button>
+
                   <a
                     href={facebookUrl}
                     target="_blank"
