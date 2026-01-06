@@ -261,7 +261,7 @@ export function Inbox({
                   : theme.colors.backgroundSecondary,
               border: 'none',
               borderRadius: 6,
-              color: theme.colors.text,
+              color: filter === f ? '#ffffff' : theme.colors.text,
               cursor: 'pointer',
               fontSize: 12,
               textTransform: 'capitalize',
