@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { type Scene } from '../db';
 import { useTheme } from '../contexts/ThemeContext';
+import { FacebookIcon, LinkedinIcon, BlueskyIcon } from 'react-share';
 
 type SceneSettingsModalProps = {
   scene: Scene;
-  onSave: (updates: Partial<Pick<Scene, 'title' | 'tags'>>) => void;
+  onSave: (
+    updates: Partial<Pick<Scene, 'title' | 'tags' | 'isPublic'>>
+  ) => void;
   onDelete: () => void;
   onClose: () => void;
+  username?: string;
+  projectSlug?: string;
 };
 
 export function SceneSettingsModal({
@@ -14,9 +19,12 @@ export function SceneSettingsModal({
   onSave,
   onDelete,
   onClose,
+  username,
+  projectSlug,
 }: SceneSettingsModalProps) {
   const { theme } = useTheme();
   const [title, setTitle] = useState(scene.title || '');
+  const [isPublic, setIsPublic] = useState(scene.isPublic || false);
   const [characters, setCharacters] = useState(
     scene.tags.characters.join(', ')
   );
@@ -27,6 +35,7 @@ export function SceneSettingsModal({
   const handleSave = () => {
     onSave({
       title: title || undefined,
+      isPublic,
       tags: {
         characters: characters
           .split(',')
@@ -51,6 +60,33 @@ export function SceneSettingsModal({
       onClose();
     }
   };
+
+  // Prepare share content
+  const sceneSlug =
+    scene.slug ||
+    (scene.title || 'untitled')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+  // Generate projectSlug from title if not provided (for projects created before slug feature)
+  const effectiveProjectSlug = projectSlug || '';
+
+  const publicUrl =
+    isPublic && username && effectiveProjectSlug
+      ? `https://draftdrop.app/public/${username}/${effectiveProjectSlug}/${sceneSlug}`
+      : '';
+  const shareTitle = title || 'My Scene';
+
+  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+    publicUrl
+  )}`;
+  const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+    publicUrl
+  )}`;
+  const blueskyUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(
+    `Check out my scene: ${shareTitle}\n\n${publicUrl}\n\n#DraftDrop #Writing`
+  )}`;
 
   return (
     <div
@@ -120,6 +156,48 @@ export function SceneSettingsModal({
               fontSize: 16,
             }}
           />
+        </div>
+
+        <div style={{ marginBottom: 20 }}>
+          <label
+            style={{
+              display: 'block',
+              marginBottom: 8,
+              fontSize: 14,
+              fontWeight: 600,
+              color: theme.colors.text,
+            }}
+          >
+            Visibility
+          </label>
+          <select
+            value={isPublic ? 'public' : 'private'}
+            onChange={(e) => setIsPublic(e.target.value === 'public')}
+            style={{
+              width: '100%',
+              padding: '12px',
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
+              borderRadius: 8,
+              color: theme.colors.text,
+              fontSize: 16,
+              cursor: 'pointer',
+            }}
+          >
+            <option value="private">Private</option>
+            <option value="public">Public</option>
+          </select>
+          {isPublic && (
+            <p
+              style={{
+                margin: '8px 0 0 0',
+                fontSize: 12,
+                color: theme.colors.textSecondary,
+              }}
+            >
+              This scene will be viewable by anyone with the link
+            </p>
+          )}
         </div>
 
         <div style={{ marginBottom: 20 }}>
@@ -243,6 +321,97 @@ export function SceneSettingsModal({
             Cancel
           </button>
         </div>
+
+        {/* Social Sharing Section - Only show when public */}
+        {isPublic && (
+          <div
+            style={{
+              borderTop: `1px solid ${theme.colors.border}`,
+              paddingTop: 24,
+              marginBottom: 24,
+            }}
+          >
+            <h3
+              style={{
+                margin: 0,
+                marginBottom: 12,
+                fontSize: 18,
+                fontWeight: 600,
+                color: theme.colors.text,
+              }}
+            >
+              Share Scene
+            </h3>
+            {publicUrl ? (
+              <>
+                <p
+                  style={{
+                    margin: 0,
+                    marginBottom: 16,
+                    fontSize: 14,
+                    color: theme.colors.textSecondary,
+                  }}
+                >
+                  Share your public scene on social media
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    href={facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Share on Facebook"
+                    style={{
+                      display: 'inline-block',
+                      cursor: 'pointer',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <FacebookIcon size={40} round />
+                  </a>
+
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Share on LinkedIn"
+                    style={{
+                      display: 'inline-block',
+                      cursor: 'pointer',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <LinkedinIcon size={40} round />
+                  </a>
+
+                  <a
+                    href={blueskyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Share on Bluesky"
+                    style={{
+                      display: 'inline-block',
+                      cursor: 'pointer',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <BlueskyIcon size={40} round />
+                  </a>
+                </div>
+              </>
+            ) : (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 14,
+                  color: theme.colors.textSecondary,
+                }}
+              >
+                Save your changes first to enable sharing. Make sure you have a
+                scene title and project title set.
+              </p>
+            )}
+          </div>
+        )}
 
         <div
           style={{

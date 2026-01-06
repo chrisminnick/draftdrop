@@ -120,16 +120,22 @@ export function AdminPage() {
     }
   };
 
-  const handleTutorialToggle = async (userId: string, currentStatus: boolean) => {
+  const handleTutorialToggle = async (
+    userId: string,
+    currentStatus: boolean
+  ) => {
     try {
-      const response = await fetch(`${API_URL}/admin/users/${userId}/tutorial`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ hasCompletedTutorial: !currentStatus }),
-      });
+      const response = await fetch(
+        `${API_URL}/admin/users/${userId}/tutorial`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ hasCompletedTutorial: !currentStatus }),
+        }
+      );
 
       if (response.ok) {
         await fetchData();
@@ -370,12 +376,14 @@ export function AdminPage() {
             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
           }}
         >
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center',
-            marginBottom: '16px'
-          }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '16px',
+            }}
+          >
             <h2
               style={{
                 fontSize: '20px',
@@ -528,8 +536,17 @@ export function AdminPage() {
                       <input
                         type="checkbox"
                         checked={u.hasCompletedTutorial || false}
-                        onChange={() => handleTutorialToggle(u.id, u.hasCompletedTutorial || false)}
-                        title={u.hasCompletedTutorial ? 'Tutorial completed - uncheck to reset' : 'Tutorial not completed'}
+                        onChange={() =>
+                          handleTutorialToggle(
+                            u.id,
+                            u.hasCompletedTutorial || false
+                          )
+                        }
+                        title={
+                          u.hasCompletedTutorial
+                            ? 'Tutorial completed - uncheck to reset'
+                            : 'Tutorial not completed'
+                        }
                         style={{
                           width: '18px',
                           height: '18px',

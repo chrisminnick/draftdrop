@@ -36,7 +36,7 @@ type State = {
   // Scene metadata
   updateSceneMetadata: (
     sceneId: string,
-    updates: Partial<Pick<Scene, 'title' | 'tags'>>
+    updates: Partial<Pick<Scene, 'title' | 'tags' | 'isPublic'>>
   ) => Promise<void>;
   deleteScene: (sceneId: string) => Promise<void>;
 

@@ -146,7 +146,7 @@ export function FallingWords({
       !forceSpecial &&
       theme.decorativeElements &&
       theme.decorativeElements.length > 0 &&
-      Math.random() < 0.50
+      Math.random() < 0.5
     ) {
       // Find non-overlapping position
       let x = Math.random() * 100;
@@ -155,7 +155,7 @@ export function FallingWords({
         x = Math.random() * 100;
         attempts++;
       }
-      
+
       return {
         id: Math.random().toString(36).substr(2, 9),
         text: theme.decorativeElements[
@@ -571,7 +571,9 @@ export function FallingWords({
                   ? `0 4px 12px ${theme.colors.overlay}`
                   : `0 4px 12px ${theme.colors.primary}4D`,
                 transition: isMatching ? 'all 0.1s ease' : 'none',
-                transform: isMatching ? 'translateX(-50%) scale(1.05)' : 'translateX(-50%)',
+                transform: isMatching
+                  ? 'translateX(-50%) scale(1.05)'
+                  : 'translateX(-50%)',
                 willChange: 'top',
               }}
             >

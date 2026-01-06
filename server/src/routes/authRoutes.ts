@@ -23,7 +23,27 @@ authRoutes.post('/register', async (req, res) => {
     return res.status(409).json({ error: 'Email already registered' });
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await User.create({ email, passwordHash, name: name || '' });
+
+  // Generate username from email (everything before @)
+  const baseUsername = email
+    .split('@')[0]
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  let username = baseUsername;
+  let suffix = 1;
+
+  // Ensure username is unique
+  while (await User.findOne({ username })) {
+    username = `${baseUsername}${suffix}`;
+    suffix++;
+  }
+
+  const user = await User.create({
+    email,
+    passwordHash,
+    name: name || '',
+    username,
+  });
   const token = signToken(String(user._id));
   res.json({
     token,
@@ -31,6 +51,7 @@ authRoutes.post('/register', async (req, res) => {
       id: user._id,
       email: user.email,
       name: user.name,
+      username: user.username,
       role: user.role,
       hasCompletedTutorial: user.hasCompletedTutorial,
     },
@@ -60,6 +81,7 @@ authRoutes.post('/login', async (req, res) => {
       id: user._id,
       email: user.email,
       name: user.name,
+      username: user.username,
       role: user.role,
       hasCompletedTutorial: user.hasCompletedTutorial,
     },
@@ -76,6 +98,7 @@ authRoutes.get('/me', requireAuth, async (req: AuthedRequest, res) => {
     id: user._id,
     email: user.email,
     name: user.name,
+    username: user.username,
     role: user.role,
     avatar: user.avatar,
     hasCompletedTutorial: user.hasCompletedTutorial,
@@ -88,17 +111,32 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
   try {
     const schema = z.object({
       name: z.string().optional(),
+      username: z
+        .string()
+        .regex(/^[a-z0-9-]+$/)
+        .min(3)
+        .max(30)
+        .optional(),
       avatar: z.string().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success)
       return res.status(400).json({ error: parsed.error.message });
 
-    const { name, avatar } = parsed.data;
+    const { name, username, avatar } = parsed.data;
+
+    // Check if username is already taken by another user
+    if (username !== undefined) {
+      const existingUser = await User.findOne({ username });
+      if (existingUser && existingUser._id.toString() !== req.userId) {
+        return res.status(409).json({ error: 'Username already taken' });
+      }
+    }
 
     // Build update object
     const updateData: any = {};
     if (name !== undefined) updateData.name = name;
+    if (username !== undefined) updateData.username = username;
     if (avatar !== undefined) updateData.avatar = avatar;
 
     // Use findByIdAndUpdate to avoid timestamp validation issues
@@ -114,6 +152,7 @@ authRoutes.put('/profile', requireAuth, async (req: AuthedRequest, res) => {
       id: user._id,
       email: user.email,
       name: user.name,
+      username: user.username,
       role: user.role,
       avatar: user.avatar,
     });

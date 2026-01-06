@@ -24,13 +24,23 @@ projectRoutes.post('/', async (req: AuthedRequest, res) => {
   if (!parsed.success)
     return res.status(400).json({ error: parsed.error.message });
 
+  const title = parsed.data.title || '';
+  let slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  
+  // Default to 'untitled' if slug is empty
+  if (!slug) slug = 'untitled';
+
   const project = await Project.create({
     userId: req.userId,
-    title: parsed.data.title || '',
+    title,
     genre: parsed.data.genre || '',
     cast: parsed.data.cast,
     themesRecent: [],
     sceneOrder: [],
+    slug,
   });
 
   const firstScene = await Scene.create({
@@ -39,6 +49,7 @@ projectRoutes.post('/', async (req: AuthedRequest, res) => {
     title: 'Scene 1',
     text: '',
     tags: { characters: [], locations: [], tones: [] },
+    slug: 'scene-1',
   });
 
   project.sceneOrder = [firstScene._id];
@@ -68,9 +79,23 @@ projectRoutes.patch('/:id', async (req: AuthedRequest, res) => {
   if (!parsed.success)
     return res.status(400).json({ error: parsed.error.message });
 
+  // Generate slug from title if title is provided
+  const updateData: any = parsed.data;
+  if (parsed.data.title !== undefined) {
+    let slug = parsed.data.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    
+    // Default to 'untitled' if slug is empty
+    if (!slug) slug = 'untitled';
+    
+    updateData.slug = slug;
+  }
+
   const updated = await Project.findOneAndUpdate(
     { _id: req.params.id, userId: req.userId },
-    { $set: parsed.data },
+    { $set: updateData },
     { new: true }
   );
 

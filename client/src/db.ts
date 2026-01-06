@@ -9,6 +9,7 @@ export type Project = {
   themesRecent: string[];
   sceneOrder: string[];
   selectedWordPacks?: string[]; // IDs of selected word packs
+  slug?: string;
   createdAt: number;
   updatedAt: number;
 };
@@ -19,6 +20,8 @@ export type Scene = {
   title?: string;
   text: string;
   tags: { characters: string[]; locations: string[]; tones: string[] };
+  isPublic?: boolean;
+  slug?: string;
   createdAt: number;
   updatedAt: number;
 };

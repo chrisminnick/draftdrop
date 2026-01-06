@@ -50,6 +50,7 @@ export function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
   const { theme } = useTheme();
   const [name, setName] = useState(user?.name || '');
+  const [username, setUsername] = useState(user?.username || '');
   const [avatar, setAvatar] = useState(user?.avatar || '👤');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -65,11 +66,16 @@ export function ProfilePage() {
     try {
       const updateData: {
         name?: string;
+        username?: string;
         avatar?: string;
       } = {};
 
       if (name !== user?.name) {
         updateData.name = name;
+      }
+
+      if (username !== user?.username) {
+        updateData.username = username;
       }
 
       if (avatar !== user?.avatar) {
@@ -235,6 +241,44 @@ export function ProfilePage() {
             >
               Update Profile
             </h2>
+
+            <div style={{ marginBottom: '20px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  color: theme.colors.text,
+                }}
+              >
+                Username
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: '6px',
+                  fontSize: '14px',
+                  background: theme.colors.background,
+                  color: theme.colors.text,
+                }}
+                placeholder="your-username"
+              />
+              <div
+                style={{
+                  fontSize: '12px',
+                  color: theme.colors.textSecondary,
+                  marginTop: '4px',
+                }}
+              >
+                Used in public URLs (letters, numbers, and hyphens only)
+              </div>
+            </div>
 
             <div style={{ marginBottom: '20px' }}>
               <label

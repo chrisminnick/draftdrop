@@ -12,6 +12,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  username?: string;
   role: 'user' | 'admin';
   avatar?: string;
   createdAt?: string;
@@ -26,7 +27,11 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => void;
-  updateProfile: (data: { name?: string; avatar?: string }) => Promise<void>;
+  updateProfile: (data: {
+    name?: string;
+    username?: string;
+    avatar?: string;
+  }) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (token: string, newPassword: string) => Promise<void>;
   completeTutorial: () => Promise<void>;

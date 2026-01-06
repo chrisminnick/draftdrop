@@ -20,6 +20,8 @@ interface ServerScene {
   title: string;
   text: string;
   tags: { characters: string[]; locations: string[]; tones: string[] };
+  isPublic: boolean;
+  slug: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -32,6 +34,7 @@ export function WritePage() {
   const { startTutorial } = useTutorial();
   const { projects } = useAppStore();
   const [loading, setLoading] = useState(true);
+  const [project, setProject] = useState<any>(null);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [cards, setCards] = useState<any[]>([]);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
@@ -126,6 +129,25 @@ export function WritePage() {
     },
   ];
 
+  const loadProject = async () => {
+    if (!projectId || !token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/projects/${projectId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setProject(data);
+      }
+    } catch (error) {
+      console.error('Failed to load project:', error);
+    }
+  };
+
   const loadScenes = async () => {
     if (!projectId || !token) {
       setLoading(false);
@@ -148,6 +170,8 @@ export function WritePage() {
             title: s.title,
             text: s.text,
             tags: s.tags,
+            isPublic: s.isPublic,
+            slug: s.slug,
             createdAt: new Date(s.createdAt).getTime(),
             updatedAt: new Date(s.updatedAt).getTime(),
           }))
@@ -181,6 +205,7 @@ export function WritePage() {
 
   useEffect(() => {
     if (projectId && token) {
+      loadProject();
       loadScenes();
       loadCards();
     }
@@ -368,7 +393,14 @@ export function WritePage() {
   const unusedCards = cards.filter(
     (c) => c.status === 'inbox' || c.status === 'pinned'
   );
-  const project = projects.find((p) => p.id === projectId);
+
+  // Generate projectSlug from title if not set (for projects created before slug feature)
+  const projectSlug =
+    project?.slug ||
+    (project?.title || 'untitled')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
 
   if (loading) {
     return (
@@ -720,11 +752,13 @@ export function WritePage() {
       {editingScene && (
         <SceneSettingsModal
           scene={editingScene}
-          onSave={(updates: Partial<Pick<Scene, 'title' | 'tags'>>) =>
-            updateSceneMetadata(editingScene.id, updates)
-          }
+          onSave={(
+            updates: Partial<Pick<Scene, 'title' | 'tags' | 'isPublic'>>
+          ) => updateSceneMetadata(editingScene.id, updates)}
           onDelete={() => handleDeleteScene(editingScene.id)}
           onClose={() => setEditingScene(null)}
+          username={user?.username}
+          projectSlug={projectSlug}
         />
       )}
     </div>
