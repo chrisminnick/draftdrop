@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useTheme } from '../contexts/ThemeContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
@@ -118,15 +119,44 @@ export function PublicScenePage() {
     );
   }
 
+  const pageTitle = `${data.scene.title || 'Untitled Scene'} - ${data.project.title}`;
+  const pageDescription = data.scene.text
+    ? data.scene.text.substring(0, 200) + (data.scene.text.length > 200 ? '...' : '')
+    : 'A scene from DraftDrop';
+  const pageUrl = `https://draftdrop.app/public/${username}/${projectSlug}/${sceneSlug}`;
+
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: theme.colors.background,
-        color: theme.colors.text,
-        padding: '64px 32px',
-      }}
-    >
+    <>
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        
+        {/* Open Graph / Facebook */}
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={pageUrl} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:image" content="https://draftdrop.app/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="article:author" content={data.author.name} />
+        
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content={pageUrl} />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content="https://draftdrop.app/og-image.png" />
+      </Helmet>
+      
+      <div
+        style={{
+          minHeight: '100vh',
+          background: theme.colors.background,
+          color: theme.colors.text,
+          padding: '64px 32px',
+        }}
+      >
       <div
         style={{
           maxWidth: 800,
@@ -259,5 +289,6 @@ export function PublicScenePage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
