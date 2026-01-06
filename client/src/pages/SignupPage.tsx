@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { Footer } from '../components/Footer';
 import logo from '../images/draftdrop-logo-cropped.png';
 
 export function SignupPage() {
@@ -46,15 +47,22 @@ export function SignupPage() {
       style={{
         minHeight: '100vh',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        flexDirection: 'column',
         background: theme.colors.primary,
-        padding: '20px',
       }}
     >
       <div
-        className="auth-container"
         style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px',
+        }}
+      >
+        <div
+          className="auth-container"
+          style={{
           background: theme.colors.backgroundSecondary,
           padding: '40px',
           borderRadius: '12px',
@@ -269,6 +277,8 @@ export function SignupPage() {
           </Link>
         </div>
       </div>
+      </div>
+      <Footer />
     </div>
   );
 }

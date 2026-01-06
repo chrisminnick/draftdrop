@@ -127,7 +127,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const updateProfile = async (data: { name?: string; avatar?: string }) => {
+  const updateProfile = async (data: {
+    name?: string;
+    username?: string;
+    avatar?: string;
+  }) => {
     if (!token) throw new Error('Not authenticated');
 
     const response = await fetch(`${API_URL}/auth/profile`, {

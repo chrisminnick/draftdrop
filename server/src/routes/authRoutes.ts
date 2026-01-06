@@ -94,6 +94,25 @@ authRoutes.get('/me', requireAuth, async (req: AuthedRequest, res) => {
   );
   if (!user) return res.status(404).json({ error: 'User not found' });
 
+  // Auto-generate username for existing users who don't have one
+  if (!user.username) {
+    const baseUsername = user.email
+      .split('@')[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+    let username = baseUsername;
+    let suffix = 1;
+
+    // Ensure username is unique
+    while (await User.findOne({ username })) {
+      username = `${baseUsername}${suffix}`;
+      suffix++;
+    }
+
+    user.username = username;
+    await user.save();
+  }
+
   res.json({
     id: user._id,
     email: user.email,
