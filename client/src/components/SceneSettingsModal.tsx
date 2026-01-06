@@ -83,7 +83,7 @@ export function SceneSettingsModal({
     setPublishError(null);
     
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('authToken');
       const response = await fetch(`${API_URL}/scenes/${scene.id}/publish`, {
         method: 'POST',
         headers: {
