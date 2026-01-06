@@ -34,6 +34,10 @@ export function SceneSettingsModal({
   const [tones, setTones] = useState(scene.tags.tones.join(', '));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
   const handleSave = () => {
     onSave({
@@ -71,6 +75,34 @@ export function SceneSettingsModal({
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy link:', err);
+    }
+  };
+
+  const handlePublish = async () => {
+    setPublishing(true);
+    setPublishError(null);
+    
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/scenes/${scene.id}/publish`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to publish scene');
+      }
+
+      // Success - you might want to show a success message
+      setPublishing(false);
+    } catch (err) {
+      console.error('Failed to publish scene:', err);
+      setPublishError(err instanceof Error ? err.message : 'Failed to publish');
+      setPublishing(false);
     }
   };
 
@@ -373,8 +405,43 @@ export function SceneSettingsModal({
                     color: theme.colors.textSecondary,
                   }}
                 >
-                  Share your public scene on social media
+                  Click Publish to generate a static page for sharing. This improves social media previews and SEO.
                 </p>
+                
+                <button
+                  onClick={handlePublish}
+                  disabled={publishing}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    marginBottom: 16,
+                    background: publishing ? theme.colors.border : theme.colors.success,
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 8,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    cursor: publishing ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  {publishing ? 'Publishing...' : '🚀 Publish Scene'}
+                </button>
+                
+                {publishError && (
+                  <p
+                    style={{
+                      margin: '0 0 16px 0',
+                      padding: 12,
+                      background: theme.colors.errorBackground,
+                      color: theme.colors.error,
+                      borderRadius: 6,
+                      fontSize: 14,
+                    }}
+                  >
+                    {publishError}
+                  </p>
+                )}
+                
                 <div
                   style={{
                     display: 'flex',

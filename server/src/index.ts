@@ -37,72 +37,29 @@ app.use('/cards', cardRoutes);
 // In production, serve built client files
 if (process.env.NODE_ENV === 'production') {
   const clientPath = path.join(__dirname, '../../client/dist');
-  const fs = await import('fs');
+  const publicScenesPath = path.join(__dirname, '../../public/scenes');
+  const fs = await import('fs/promises');
   
   app.use(express.static(clientPath));
   
-  // Handle public scene routes with dynamic meta tags
-  app.get('/public/:username/:projectSlug/:sceneSlug', async (req, res) => {
+  // Serve static HTML for published scenes
+  app.get('/public/:username/:projectSlug/:sceneSlug', async (req, res, next) => {
     try {
       const { username, projectSlug, sceneSlug } = req.params;
+      const htmlPath = path.join(publicScenesPath, username, projectSlug, `${sceneSlug}.html`);
       
-      // Fetch scene data
-      const sceneResponse = await fetch(
-        `${env.CLIENT_ORIGIN.replace('draftdrop.app', '0.0.0.0:' + env.PORT)}/scenes/public/${username}/${projectSlug}/${sceneSlug}`
-      );
-      
-      if (!sceneResponse.ok) {
-        // Scene not found, serve regular index.html
-        return res.sendFile(path.join(clientPath, 'index.html'));
+      // Check if static HTML exists
+      try {
+        await fs.access(htmlPath);
+        // File exists, serve it
+        return res.sendFile(htmlPath);
+      } catch {
+        // File doesn't exist, fall through to React app
+        next();
       }
-      
-      const data = await sceneResponse.json();
-      const pageTitle = `${data.scene.title || 'Untitled Scene'} - ${data.project.title}`;
-      const pageDescription = data.scene.text
-        ? data.scene.text.substring(0, 200) + (data.scene.text.length > 200 ? '...' : '')
-        : 'A scene from DraftDrop';
-      const pageUrl = `https://draftdrop.app/public/${username}/${projectSlug}/${sceneSlug}`;
-      
-      // Read index.html
-      const indexPath = path.join(clientPath, 'index.html');
-      let html = fs.readFileSync(indexPath, 'utf-8');
-      
-      // Replace default meta tags with scene-specific ones
-      // Handle multi-line meta tags by matching across newlines
-      html = html
-        .replace(
-          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
-          `<meta property="og:title" content="${pageTitle.replace(/"/g, '&quot;')}" />`
-        )
-        .replace(
-          /<meta\s+property="og:description"\s+content="[^"]*"[\s\S]*?\/?>/,
-          `<meta property="og:description" content="${pageDescription.replace(/"/g, '&quot;')}" />`
-        )
-        .replace(
-          /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
-          `<meta property="og:url" content="${pageUrl}" />`
-        )
-        .replace(
-          /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
-          `<meta property="og:type" content="article" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
-          `<meta name="twitter:title" content="${pageTitle.replace(/"/g, '&quot;')}" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
-          `<meta name="twitter:description" content="${pageDescription.replace(/"/g, '&quot;')}" />`
-        )
-        .replace(
-          /<title>[^<]*<\/title>/,
-          `<title>${pageTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>`
-        );
-      
-      res.send(html);
     } catch (error) {
-      console.error('Error serving public scene:', error);
-      res.sendFile(path.join(clientPath, 'index.html'));
+      console.error('Error serving static scene:', error);
+      next();
     }
   });
   
