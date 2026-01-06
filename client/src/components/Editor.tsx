@@ -15,7 +15,7 @@ export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
   const { theme } = useTheme();
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const previousContentLengthRef = useRef(0);
-  
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -57,7 +57,8 @@ export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
       const currentLength = editor.state.doc.textContent.length;
       if (currentLength > previousContentLengthRef.current) {
         // Content was added, scroll to bottom
-        editorContainerRef.current.scrollTop = editorContainerRef.current.scrollHeight;
+        editorContainerRef.current.scrollTop =
+          editorContainerRef.current.scrollHeight;
       }
       previousContentLengthRef.current = currentLength;
     }
@@ -123,7 +124,7 @@ export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
         >
           I
         </button>
-        
+
         {/* Save Status (inline with word count) */}
         {saveStatus && (
           <div
@@ -174,7 +175,7 @@ export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
             )}
           </div>
         )}
-        
+
         <div
           style={{
             marginLeft: saveStatus ? 16 : 'auto',

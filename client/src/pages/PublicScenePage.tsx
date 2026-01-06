@@ -119,9 +119,12 @@ export function PublicScenePage() {
     );
   }
 
-  const pageTitle = `${data.scene.title || 'Untitled Scene'} - ${data.project.title}`;
+  const pageTitle = `${data.scene.title || 'Untitled Scene'} - ${
+    data.project.title
+  }`;
   const pageDescription = data.scene.text
-    ? data.scene.text.substring(0, 200) + (data.scene.text.length > 200 ? '...' : '')
+    ? data.scene.text.substring(0, 200) +
+      (data.scene.text.length > 200 ? '...' : '')
     : 'A scene from DraftDrop';
   const pageUrl = `https://draftdrop.app/public/${username}/${projectSlug}/${sceneSlug}`;
 
@@ -130,25 +133,31 @@ export function PublicScenePage() {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
-        
+
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="article" />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
-        <meta property="og:image" content="https://draftdrop.app/og-image.png" />
+        <meta
+          property="og:image"
+          content="https://draftdrop.app/og-image.png"
+        />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="article:author" content={data.author.name} />
-        
+
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content={pageUrl} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta name="twitter:image" content="https://draftdrop.app/og-image.png" />
+        <meta
+          name="twitter:image"
+          content="https://draftdrop.app/og-image.png"
+        />
       </Helmet>
-      
+
       <div
         style={{
           minHeight: '100vh',
@@ -157,138 +166,138 @@ export function PublicScenePage() {
           padding: '64px 32px',
         }}
       >
-      <div
-        style={{
-          maxWidth: 800,
-          margin: '0 auto',
-        }}
-      >
-        {/* Header */}
-        <div style={{ marginBottom: 48 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 16,
-              fontSize: 14,
-              color: theme.colors.textSecondary,
-            }}
-          >
-            <span>{data.author.name}</span>
-            <span>•</span>
-            <span>{data.project.title}</span>
-          </div>
-          <h1
-            style={{
-              fontSize: 48,
-              fontWeight: 700,
-              margin: 0,
-              color: theme.colors.text,
-            }}
-          >
-            {data.scene.title || 'Untitled Scene'}
-          </h1>
-          {(data.scene.tags.characters.length > 0 ||
-            data.scene.tags.locations.length > 0 ||
-            data.scene.tags.tones.length > 0) && (
+        <div
+          style={{
+            maxWidth: 800,
+            margin: '0 auto',
+          }}
+        >
+          {/* Header */}
+          <div style={{ marginBottom: 48 }}>
             <div
               style={{
-                marginTop: 24,
                 display: 'flex',
-                flexWrap: 'wrap',
+                alignItems: 'center',
                 gap: 8,
+                marginBottom: 16,
+                fontSize: 14,
+                color: theme.colors.textSecondary,
               }}
             >
-              {data.scene.tags.characters.map((char) => (
-                <span
-                  key={char}
-                  style={{
-                    padding: '4px 12px',
-                    background: theme.colors.backgroundSecondary,
-                    borderRadius: 16,
-                    fontSize: 14,
-                    color: theme.colors.textSecondary,
-                  }}
-                >
-                  👤 {char}
-                </span>
-              ))}
-              {data.scene.tags.locations.map((loc) => (
-                <span
-                  key={loc}
-                  style={{
-                    padding: '4px 12px',
-                    background: theme.colors.backgroundSecondary,
-                    borderRadius: 16,
-                    fontSize: 14,
-                    color: theme.colors.textSecondary,
-                  }}
-                >
-                  📍 {loc}
-                </span>
-              ))}
-              {data.scene.tags.tones.map((tone) => (
-                <span
-                  key={tone}
-                  style={{
-                    padding: '4px 12px',
-                    background: theme.colors.backgroundSecondary,
-                    borderRadius: 16,
-                    fontSize: 14,
-                    color: theme.colors.textSecondary,
-                  }}
-                >
-                  ✨ {tone}
-                </span>
-              ))}
+              <span>{data.author.name}</span>
+              <span>•</span>
+              <span>{data.project.title}</span>
             </div>
-          )}
-        </div>
+            <h1
+              style={{
+                fontSize: 48,
+                fontWeight: 700,
+                margin: 0,
+                color: theme.colors.text,
+              }}
+            >
+              {data.scene.title || 'Untitled Scene'}
+            </h1>
+            {(data.scene.tags.characters.length > 0 ||
+              data.scene.tags.locations.length > 0 ||
+              data.scene.tags.tones.length > 0) && (
+              <div
+                style={{
+                  marginTop: 24,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+              >
+                {data.scene.tags.characters.map((char) => (
+                  <span
+                    key={char}
+                    style={{
+                      padding: '4px 12px',
+                      background: theme.colors.backgroundSecondary,
+                      borderRadius: 16,
+                      fontSize: 14,
+                      color: theme.colors.textSecondary,
+                    }}
+                  >
+                    👤 {char}
+                  </span>
+                ))}
+                {data.scene.tags.locations.map((loc) => (
+                  <span
+                    key={loc}
+                    style={{
+                      padding: '4px 12px',
+                      background: theme.colors.backgroundSecondary,
+                      borderRadius: 16,
+                      fontSize: 14,
+                      color: theme.colors.textSecondary,
+                    }}
+                  >
+                    📍 {loc}
+                  </span>
+                ))}
+                {data.scene.tags.tones.map((tone) => (
+                  <span
+                    key={tone}
+                    style={{
+                      padding: '4px 12px',
+                      background: theme.colors.backgroundSecondary,
+                      borderRadius: 16,
+                      fontSize: 14,
+                      color: theme.colors.textSecondary,
+                    }}
+                  >
+                    ✨ {tone}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
 
-        {/* Scene Text */}
-        <div
-          style={{
-            fontSize: 18,
-            lineHeight: 1.8,
-            color: theme.colors.text,
-            whiteSpace: 'pre-wrap',
-            marginBottom: 48,
-          }}
-        >
-          {data.scene.text || 'This scene has no content yet.'}
-        </div>
-
-        {/* Footer */}
-        <div
-          style={{
-            borderTop: `1px solid ${theme.colors.border}`,
-            paddingTop: 24,
-            textAlign: 'center',
-          }}
-        >
-          <p
+          {/* Scene Text */}
+          <div
             style={{
-              margin: 0,
-              fontSize: 14,
-              color: theme.colors.textSecondary,
+              fontSize: 18,
+              lineHeight: 1.8,
+              color: theme.colors.text,
+              whiteSpace: 'pre-wrap',
+              marginBottom: 48,
             }}
           >
-            Written with{' '}
-            <a
-              href="/"
+            {data.scene.text || 'This scene has no content yet.'}
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              borderTop: `1px solid ${theme.colors.border}`,
+              paddingTop: 24,
+              textAlign: 'center',
+            }}
+          >
+            <p
               style={{
-                color: theme.colors.primary,
-                textDecoration: 'none',
-                fontWeight: 600,
+                margin: 0,
+                fontSize: 14,
+                color: theme.colors.textSecondary,
               }}
             >
-              DraftDrop
-            </a>
-          </p>
+              Written with{' '}
+              <a
+                href="/"
+                style={{
+                  color: theme.colors.primary,
+                  textDecoration: 'none',
+                  fontWeight: 600,
+                }}
+              >
+                DraftDrop
+              </a>
+            </p>
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 }

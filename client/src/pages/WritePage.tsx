@@ -759,6 +759,7 @@ export function WritePage() {
           onClose={() => setEditingScene(null)}
           username={user?.username}
           projectSlug={projectSlug}
+          projectTitle={project?.title}
         />
       )}
     </div>

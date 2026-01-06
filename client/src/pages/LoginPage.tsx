@@ -50,161 +50,168 @@ export function LoginPage() {
         <div
           className="auth-container"
           style={{
-          background: theme.colors.backgroundSecondary,
-          padding: '40px',
-          borderRadius: '12px',
-          boxShadow: `0 10px 40px ${theme.colors.overlay}`,
-          width: '100%',
-          maxWidth: '400px',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <img src={logo} alt="DraftDrop" className="auth-logo" style={{ height: '60px' }} />
-        </div>
-        <h1
-          className="auth-title"
-          style={{
-            marginBottom: '8px',
-            fontSize: '28px',
-            fontWeight: 700,
-            color: theme.colors.text,
+            background: theme.colors.backgroundSecondary,
+            padding: '40px',
+            borderRadius: '12px',
+            boxShadow: `0 10px 40px ${theme.colors.overlay}`,
+            width: '100%',
+            maxWidth: '400px',
           }}
         >
-          Welcome Back
-        </h1>
-        <p
-          className="auth-subtitle"
-          style={{
-            marginBottom: '32px',
-            color: theme.colors.textSecondary,
-            fontSize: '14px',
-          }}
-        >
-          Sign in to continue to DraftDrop
-        </p>
-
-        {error && (
-          <div
+          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+            <img
+              src={logo}
+              alt="DraftDrop"
+              className="auth-logo"
+              style={{ height: '60px' }}
+            />
+          </div>
+          <h1
+            className="auth-title"
             style={{
-              padding: '12px',
-              marginBottom: '20px',
-              background: theme.colors.errorBackground,
-              color: theme.colors.error,
-              borderRadius: '6px',
+              marginBottom: '8px',
+              fontSize: '28px',
+              fontWeight: 700,
+              color: theme.colors.text,
+            }}
+          >
+            Welcome Back
+          </h1>
+          <p
+            className="auth-subtitle"
+            style={{
+              marginBottom: '32px',
+              color: theme.colors.textSecondary,
               fontSize: '14px',
             }}
           >
-            {error}
-          </div>
-        )}
+            Sign in to continue to DraftDrop
+          </p>
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '20px' }}>
-            <label
+          {error && (
+            <div
               style={{
-                display: 'block',
-                marginBottom: '8px',
-                fontWeight: 600,
+                padding: '12px',
+                marginBottom: '20px',
+                background: theme.colors.errorBackground,
+                color: theme.colors.error,
+                borderRadius: '6px',
                 fontSize: '14px',
-                color: theme.colors.text,
               }}
             >
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="you@example.com"
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div style={{ marginBottom: '20px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  color: theme.colors.text,
+                }}
+              >
+                Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: '6px',
+                  fontSize: '14px',
+                  boxSizing: 'border-box',
+                  background: theme.colors.background,
+                  color: theme.colors.text,
+                }}
+              />
+            </div>
+
+            <div style={{ marginBottom: '24px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  color: theme.colors.text,
+                }}
+              >
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                placeholder="••••••••"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: '6px',
+                  fontSize: '14px',
+                  boxSizing: 'border-box',
+                  background: theme.colors.background,
+                  color: theme.colors.text,
+                }}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
               style={{
                 width: '100%',
                 padding: '12px',
-                border: `1px solid ${theme.colors.border}`,
+                background: loading
+                  ? theme.colors.textSecondary
+                  : theme.colors.primary,
+                color: theme.colors.text,
+                border: 'none',
                 borderRadius: '6px',
-                fontSize: '14px',
-                boxSizing: 'border-box',
-                background: theme.colors.background,
-                color: theme.colors.text,
-              }}
-            />
-          </div>
-
-          <div style={{ marginBottom: '24px' }}>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '8px',
+                fontSize: '16px',
                 fontWeight: 600,
-                fontSize: '14px',
-                color: theme.colors.text,
+                cursor: loading ? 'not-allowed' : 'pointer',
+                marginBottom: '16px',
               }}
             >
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              placeholder="••••••••"
-              style={{
-                width: '100%',
-                padding: '12px',
-                border: `1px solid ${theme.colors.border}`,
-                borderRadius: '6px',
-                fontSize: '14px',
-                boxSizing: 'border-box',
-                background: theme.colors.background,
-                color: theme.colors.text,
-              }}
-            />
-          </div>
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: '100%',
-              padding: '12px',
-              background: loading
-                ? theme.colors.textSecondary
-                : theme.colors.primary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '16px',
-              fontWeight: 600,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              marginBottom: '16px',
-            }}
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div style={{ textAlign: 'center', fontSize: '14px' }}>
-          <Link
-            to="/forgot-password"
-            style={{ color: theme.colors.primary, textDecoration: 'none' }}
-          >
-            Forgot password?
-          </Link>
-          <div style={{ marginTop: '16px', color: theme.colors.textSecondary }}>
-            Don't have an account?{' '}
+          <div style={{ textAlign: 'center', fontSize: '14px' }}>
             <Link
-              to="/signup"
-              style={{
-                color: theme.colors.primary,
-                textDecoration: 'none',
-                fontWeight: 600,
-              }}
+              to="/forgot-password"
+              style={{ color: theme.colors.primary, textDecoration: 'none' }}
             >
-              Sign up
+              Forgot password?
             </Link>
+            <div
+              style={{ marginTop: '16px', color: theme.colors.textSecondary }}
+            >
+              Don't have an account?{' '}
+              <Link
+                to="/signup"
+                style={{
+                  color: theme.colors.primary,
+                  textDecoration: 'none',
+                  fontWeight: 600,
+                }}
+              >
+                Sign up
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
       </div>
       <Footer />
     </div>

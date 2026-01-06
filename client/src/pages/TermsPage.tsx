@@ -185,9 +185,7 @@ export function TermsPage() {
                   Maintaining the security and confidentiality of your account
                   credentials
                 </li>
-                <li>
-                  All activities that occur under your account
-                </li>
+                <li>All activities that occur under your account</li>
                 <li>Notifying us immediately of any unauthorized access</li>
                 <li>Providing accurate and current account information</li>
               </ul>
@@ -205,9 +203,9 @@ export function TermsPage() {
               </h2>
               <p>
                 DraftDrop is provided "as is" and we strive to keep the service
-                available and reliable. However, we do not guarantee uninterrupted
-                access and may need to suspend service for maintenance, updates,
-                or unforeseen circumstances.
+                available and reliable. However, we do not guarantee
+                uninterrupted access and may need to suspend service for
+                maintenance, updates, or unforeseen circumstances.
               </p>
             </section>
 
@@ -242,8 +240,8 @@ export function TermsPage() {
               <p>
                 DraftDrop is provided without warranties of any kind, either
                 express or implied. We do not warrant that the service will be
-                error-free, secure, or uninterrupted. Use the service at your own
-                risk.
+                error-free, secure, or uninterrupted. Use the service at your
+                own risk.
               </p>
             </section>
 
@@ -276,8 +274,8 @@ export function TermsPage() {
                 Changes to Terms
               </h2>
               <p>
-                We may modify these terms from time to time. We will notify users
-                of significant changes via email or through the app. Your
+                We may modify these terms from time to time. We will notify
+                users of significant changes via email or through the app. Your
                 continued use of DraftDrop after changes take effect constitutes
                 acceptance of the new terms.
               </p>
@@ -296,8 +294,8 @@ export function TermsPage() {
               <p>
                 These terms are governed by and construed in accordance with
                 applicable laws. Any disputes shall be resolved in accordance
-                with the dispute resolution procedures outlined in our full legal
-                terms.
+                with the dispute resolution procedures outlined in our full
+                legal terms.
               </p>
             </section>
 
@@ -312,8 +310,8 @@ export function TermsPage() {
                 Contact Us
               </h2>
               <p>
-                If you have questions about these Terms of Use, please contact us
-                at legal@draftdrop.app
+                If you have questions about these Terms of Use, please contact
+                us at legal@draftdrop.app
               </p>
             </section>
           </div>

@@ -8,6 +8,7 @@ To create the og-image.png file for social sharing:
 4. Place it in the `client/public/` directory
 
 Alternatively, you can use an online tool or design software to create a 1200x630px image with:
+
 - DraftDrop branding
 - Gradient background (#1766A3 to #0D4A73)
 - The tagline "Creative Writing Made Fun"
@@ -15,6 +16,7 @@ Alternatively, you can use an online tool or design software to create a 1200x63
 The image should be named `og-image.png` and placed in `client/public/og-image.png`.
 
 ## Quick Option: Use Figma or Canva
+
 - Size: 1200 x 630 pixels
 - Background: Blue gradient
 - Text: "DraftDrop - Creative Writing Made Fun"

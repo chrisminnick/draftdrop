@@ -144,14 +144,10 @@ export function PrivacyPage() {
                 data is stored securely and is only accessible to you and our
                 essential service infrastructure.
               </p>
-              <p style={{ marginTop: 12 }}>
-                The only exceptions are:
-              </p>
+              <p style={{ marginTop: 12 }}>The only exceptions are:</p>
               <ul style={{ marginLeft: 24, marginTop: 12 }}>
                 <li>When you explicitly choose to make content public</li>
-                <li>
-                  If required by law or to protect our legal rights
-                </li>
+                <li>If required by law or to protect our legal rights</li>
                 <li>
                   To trusted service providers who help operate our
                   infrastructure (under strict confidentiality agreements)
@@ -226,9 +222,9 @@ export function PrivacyPage() {
               </h2>
               <p>
                 We may update this privacy policy from time to time. We will
-                notify users of significant changes via email or through the app.
-                Continued use of DraftDrop after changes constitutes acceptance
-                of the updated policy.
+                notify users of significant changes via email or through the
+                app. Continued use of DraftDrop after changes constitutes
+                acceptance of the updated policy.
               </p>
             </section>
 

@@ -12,6 +12,7 @@ type SceneSettingsModalProps = {
   onClose: () => void;
   username?: string;
   projectSlug?: string;
+  projectTitle?: string;
 };
 
 export function SceneSettingsModal({
@@ -21,6 +22,7 @@ export function SceneSettingsModal({
   onClose,
   username,
   projectSlug,
+  projectTitle,
 }: SceneSettingsModalProps) {
   const { theme } = useTheme();
   const [title, setTitle] = useState(scene.title || '');
@@ -87,7 +89,15 @@ export function SceneSettingsModal({
     isPublic && username && effectiveProjectSlug
       ? `https://draftdrop.app/public/${username}/${effectiveProjectSlug}/${sceneSlug}`
       : '';
-  const shareTitle = title || 'My Scene';
+
+  const sceneTitle = title || 'Untitled Scene';
+  const scenePreview = scene.text
+    ? scene.text.substring(0, 150) + (scene.text.length > 150 ? '...' : '')
+    : '';
+  const blueskyShareText =
+    projectTitle && sceneTitle
+      ? `${sceneTitle} - ${projectTitle}\n\n${scenePreview}\n\n${publicUrl}\n\n#DraftDrop #Writing`
+      : `Check out my scene\n\n${publicUrl}\n\n#DraftDrop #Writing`;
 
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
     publicUrl
@@ -96,7 +106,7 @@ export function SceneSettingsModal({
     publicUrl
   )}`;
   const blueskyUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(
-    `Check out my scene: ${shareTitle}\n\n${publicUrl}\n\n#DraftDrop #Writing`
+    blueskyShareText
   )}`;
 
   return (
@@ -365,7 +375,14 @@ export function SceneSettingsModal({
                 >
                   Share your public scene on social media
                 </p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                  }}
+                >
                   <button
                     onClick={copyToClipboard}
                     title="Copy link"
@@ -374,7 +391,9 @@ export function SceneSettingsModal({
                       alignItems: 'center',
                       gap: 8,
                       padding: '8px 16px',
-                      background: linkCopied ? theme.colors.success : theme.colors.backgroundSecondary,
+                      background: linkCopied
+                        ? theme.colors.success
+                        : theme.colors.backgroundSecondary,
                       color: theme.colors.text,
                       border: `1px solid ${theme.colors.border}`,
                       borderRadius: 20,

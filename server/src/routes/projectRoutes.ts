@@ -29,7 +29,7 @@ projectRoutes.post('/', async (req: AuthedRequest, res) => {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  
+
   // Default to 'untitled' if slug is empty
   if (!slug) slug = 'untitled';
 
@@ -86,10 +86,10 @@ projectRoutes.patch('/:id', async (req: AuthedRequest, res) => {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    
+
     // Default to 'untitled' if slug is empty
     if (!slug) slug = 'untitled';
-    
+
     updateData.slug = slug;
   }
 
