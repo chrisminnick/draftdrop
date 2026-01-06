@@ -14,6 +14,7 @@ export interface Theme {
     // Primary brand colors
     primary: string;
     primaryHover: string;
+    primaryText: string; // Text color for content on primary background
 
     // Accent colors
     accent: string;
@@ -55,6 +56,7 @@ export const themes: Record<string, Theme> = {
       textTertiary: '#666666',
       primary: '#1766A3',
       primaryHover: '#1a75b5',
+      primaryText: '#ffffff',
       accent: '#3b82f6',
       border: '#333333',
       borderFocus: '#1766A3',
@@ -82,6 +84,7 @@ export const themes: Record<string, Theme> = {
       textTertiary: '#999999',
       primary: '#1766A3',
       primaryHover: '#1a75b5',
+      primaryText: '#ffffff',
       accent: '#3b82f6',
       border: '#d0d0d0',
       borderFocus: '#1766A3',
@@ -109,6 +112,7 @@ export const themes: Record<string, Theme> = {
       textTertiary: '#7aa88f',
       primary: '#48bb78',
       primaryHover: '#38a169',
+      primaryText: '#ffffff',
       accent: '#f6ad55',
       border: '#c3dac3',
       borderFocus: '#48bb78',
@@ -136,6 +140,7 @@ export const themes: Record<string, Theme> = {
       textTertiary: '#7a9bb8',
       primary: '#2c5f8d',
       primaryHover: '#234d73',
+      primaryText: '#ffffff',
       accent: '#5db9e8',
       border: '#b8d4e8',
       borderFocus: '#2c5f8d',
@@ -162,6 +167,7 @@ export const themes: Record<string, Theme> = {
       textTertiary: '#9d7e5c',
       primary: '#d97706',
       primaryHover: '#b45309',
+      primaryText: '#ffffff',
       accent: '#8b5cf6',
       border: '#e5c89a',
       borderFocus: '#d97706',

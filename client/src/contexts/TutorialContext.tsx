@@ -1,15 +1,27 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from 'react';
 import Joyride, { CallBackProps, Step, STATUS, EVENTS } from 'react-joyride';
 import { useAuth } from './AuthContext';
 import { useTheme } from './ThemeContext';
 
 interface TutorialContextType {
-  startTutorial: (steps: Step[], page: string, isFinalTutorial?: boolean) => void;
+  startTutorial: (
+    steps: Step[],
+    page: string,
+    isFinalTutorial?: boolean
+  ) => void;
   skipTutorial: () => void;
   isTutorialActive: boolean;
 }
 
-const TutorialContext = createContext<TutorialContextType | undefined>(undefined);
+const TutorialContext = createContext<TutorialContextType | undefined>(
+  undefined
+);
 
 export function TutorialProvider({ children }: { children: ReactNode }) {
   const { user, completeTutorial } = useAuth();
@@ -19,7 +31,11 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
   const [currentPage, setCurrentPage] = useState('');
   const [isFinalTutorial, setIsFinalTutorial] = useState(false);
 
-  const startTutorial = (tutorialSteps: Step[], page: string, isFinal = false) => {
+  const startTutorial = (
+    tutorialSteps: Step[],
+    page: string,
+    isFinal = false
+  ) => {
     // Only start if user hasn't completed tutorial
     if (user && !user.hasCompletedTutorial) {
       setSteps(tutorialSteps);
@@ -44,7 +60,7 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
 
     if (finishedStatuses.includes(status)) {
       setRun(false);
-      
+
       // Only mark tutorial as completed if this is the final tutorial OR if user skips
       if (status === STATUS.SKIPPED || isFinalTutorial) {
         try {

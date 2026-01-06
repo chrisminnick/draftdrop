@@ -42,6 +42,7 @@ adminRoutes.get('/users/:userId', async (req: AuthedRequest, res) => {
         email: user.email,
         name: user.name,
         role: user.role,
+        hasCompletedTutorial: user.hasCompletedTutorial,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
         projectCount,
@@ -138,5 +139,56 @@ adminRoutes.get('/stats', async (_req: AuthedRequest, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch stats' });
+  }
+});
+
+// Update user tutorial status
+adminRoutes.put('/users/:userId/tutorial', async (req: AuthedRequest, res) => {
+  const schema = z.object({
+    hasCompletedTutorial: z.boolean(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success)
+    return res.status(400).json({ error: parsed.error.message });
+
+  try {
+    const user = await User.findByIdAndUpdate(
+      req.params.userId,
+      { $set: { hasCompletedTutorial: parsed.data.hasCompletedTutorial } },
+      { new: true, runValidators: false }
+    ).select('-passwordHash -resetToken -resetTokenExpiry');
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        hasCompletedTutorial: user.hasCompletedTutorial,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update tutorial status' });
+  }
+});
+
+// Reset tutorial for all users
+adminRoutes.post('/tutorial/reset-all', async (_req: AuthedRequest, res) => {
+  try {
+    const result = await User.updateMany(
+      {},
+      { $set: { hasCompletedTutorial: false } }
+    );
+
+    res.json({
+      message: 'Tutorial reset for all users',
+      modifiedCount: result.modifiedCount,
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to reset tutorial for all users' });
   }
 });

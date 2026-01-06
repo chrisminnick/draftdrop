@@ -219,30 +219,34 @@ authRoutes.post('/reset-password', async (req, res) => {
   }
 });
 
-authRoutes.post('/complete-tutorial', requireAuth, async (req: AuthedRequest, res) => {
-  try {
-    const user = await User.findByIdAndUpdate(
-      req.userId,
-      { $set: { hasCompletedTutorial: true } },
-      { new: true, runValidators: false }
-    ).select('-passwordHash -resetToken -resetTokenExpiry');
+authRoutes.post(
+  '/complete-tutorial',
+  requireAuth,
+  async (req: AuthedRequest, res) => {
+    try {
+      const user = await User.findByIdAndUpdate(
+        req.userId,
+        { $set: { hasCompletedTutorial: true } },
+        { new: true, runValidators: false }
+      ).select('-passwordHash -resetToken -resetTokenExpiry');
 
-    if (!user) return res.status(404).json({ error: 'User not found' });
+      if (!user) return res.status(404).json({ error: 'User not found' });
 
-    res.json({
-      id: user._id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      avatar: user.avatar,
-      hasCompletedTutorial: user.hasCompletedTutorial,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-    });
-  } catch (error) {
-    console.error('Complete tutorial error:', error);
-    return res.status(500).json({
-      error: 'An error occurred completing the tutorial',
-    });
+      res.json({
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        avatar: user.avatar,
+        hasCompletedTutorial: user.hasCompletedTutorial,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      });
+    } catch (error) {
+      console.error('Complete tutorial error:', error);
+      return res.status(500).json({
+        error: 'An error occurred completing the tutorial',
+      });
+    }
   }
-});
+);

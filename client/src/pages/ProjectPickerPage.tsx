@@ -28,8 +28,9 @@ export function ProjectPickerPage() {
         <div>
           <h2 style={{ marginTop: 0 }}>Welcome to DraftDrop! 🎉</h2>
           <p>
-            DraftDrop is a creative writing tool that helps you overcome writer's block
-            by making writing fun and playful. Let's take a quick tour!
+            DraftDrop is a creative writing tool that helps you overcome
+            writer's block by making writing fun and playful. Let's take a quick
+            tour!
           </p>
         </div>
       ),
@@ -41,8 +42,8 @@ export function ProjectPickerPage() {
         <div>
           <h3 style={{ marginTop: 0 }}>Create Your First Project</h3>
           <p>
-            Click here to create a new writing project. You'll set a title, genre,
-            and add characters to your story.
+            Click here to create a new writing project. You'll set a title,
+            genre, and add characters to your story.
           </p>
         </div>
       ),
@@ -55,7 +56,12 @@ export function ProjectPickerPage() {
 
   useEffect(() => {
     // Start tutorial for first-time users
-    if (!loading && user && !user.hasCompletedTutorial && projects.length === 0) {
+    if (
+      !loading &&
+      user &&
+      !user.hasCompletedTutorial &&
+      projects.length === 0
+    ) {
       // Small delay to ensure DOM is ready
       setTimeout(() => {
         startTutorial(tutorialSteps, 'project-picker');

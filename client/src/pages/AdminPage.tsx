@@ -12,6 +12,7 @@ interface User {
   role: 'user' | 'admin';
   createdAt: string;
   projectCount?: number;
+  hasCompletedTutorial?: boolean;
 }
 
 interface Stats {
@@ -53,7 +54,8 @@ export function AdminPage() {
 
       if (usersRes.ok) {
         const usersData = await usersRes.json();
-        setUsers(usersData.users);
+        // Map _id to id for client compatibility
+        setUsers(usersData.users.map((u: any) => ({ ...u, id: u._id })));
       }
 
       if (statsRes.ok) {
@@ -115,6 +117,56 @@ export function AdminPage() {
       }
     } catch (err) {
       alert('Failed to delete user');
+    }
+  };
+
+  const handleTutorialToggle = async (userId: string, currentStatus: boolean) => {
+    try {
+      const response = await fetch(`${API_URL}/admin/users/${userId}/tutorial`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ hasCompletedTutorial: !currentStatus }),
+      });
+
+      if (response.ok) {
+        await fetchData();
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to update tutorial status');
+      }
+    } catch (err) {
+      alert('Failed to update tutorial status');
+    }
+  };
+
+  const handleResetAllTutorials = async () => {
+    if (
+      !confirm(
+        'Are you sure you want to reset the tutorial for ALL users? This will make the tutorial show up again for everyone.'
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/admin/tutorial/reset-all`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        alert(`Tutorial reset for ${result.modifiedCount} users`);
+        await fetchData();
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to reset tutorials');
+      }
+    } catch (err) {
+      alert('Failed to reset tutorials');
     }
   };
 
@@ -318,16 +370,38 @@ export function AdminPage() {
             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
           }}
         >
-          <h2
-            style={{
-              fontSize: '20px',
-              fontWeight: 600,
-              marginBottom: '16px',
-              color: theme.text,
-            }}
-          >
-            All Users
-          </h2>
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            marginBottom: '16px'
+          }}>
+            <h2
+              style={{
+                fontSize: '20px',
+                fontWeight: 600,
+                margin: 0,
+                color: theme.text,
+              }}
+            >
+              All Users
+            </h2>
+            <button
+              onClick={handleResetAllTutorials}
+              style={{
+                padding: '8px 16px',
+                background: theme.warning,
+                color: theme.surface,
+                border: 'none',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
+              🔄 Reset All Tutorials
+            </button>
+          </div>
 
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -365,6 +439,17 @@ export function AdminPage() {
                     }}
                   >
                     Role
+                  </th>
+                  <th
+                    style={{
+                      padding: '12px',
+                      textAlign: 'center',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      color: theme.text,
+                    }}
+                  >
+                    Tutorial
                   </th>
                   <th
                     style={{
@@ -438,6 +523,19 @@ export function AdminPage() {
                         <option value="user">User</option>
                         <option value="admin">Admin</option>
                       </select>
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={u.hasCompletedTutorial || false}
+                        onChange={() => handleTutorialToggle(u.id, u.hasCompletedTutorial || false)}
+                        title={u.hasCompletedTutorial ? 'Tutorial completed - uncheck to reset' : 'Tutorial not completed'}
+                        style={{
+                          width: '18px',
+                          height: '18px',
+                          cursor: 'pointer',
+                        }}
+                      />
                     </td>
                     <td
                       style={{

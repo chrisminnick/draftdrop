@@ -37,7 +37,9 @@ export function WritePage() {
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [showInbox, setShowInbox] = useState(false);
   const [editingScene, setEditingScene] = useState<Scene | null>(null);
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>(
+    'saved'
+  );
   const saveTimeoutRef = useRef<NodeJS.Timeout>();
   const [showSceneList, setShowSceneList] = useState(() => {
     // Auto-hide on mobile initially
@@ -51,8 +53,8 @@ export function WritePage() {
         <div>
           <h2 style={{ marginTop: 0 }}>Welcome to the Writing Space! ✍️</h2>
           <p>
-            This is where you'll organize and develop your story ideas. Let me show you
-            around!
+            This is where you'll organize and develop your story ideas. Let me
+            show you around!
           </p>
         </div>
       ),
@@ -64,10 +66,13 @@ export function WritePage() {
         <div>
           <h3 style={{ marginTop: 0 }}>Scenes</h3>
           <p>
-            Your story is organized into scenes. Each scene is a separate section where
-            you can write and develop different parts of your story.
+            Your story is organized into scenes. Each scene is a separate
+            section where you can write and develop different parts of your
+            story.
           </p>
-          <p>Click "New Scene" to create additional scenes as your story grows!</p>
+          <p>
+            Click "New Scene" to create additional scenes as your story grows!
+          </p>
         </div>
       ),
       disableBeacon: true,
@@ -78,11 +83,12 @@ export function WritePage() {
         <div>
           <h3 style={{ marginTop: 0 }}>The Inbox</h3>
           <p>
-            All the text you create while playing the Falling Words game appears here!
+            All the text you create while playing the Falling Words game appears
+            here!
           </p>
           <p>
-            You can drag ideas from your Inbox into scenes, helping you transform
-            playful word combinations into structured story content.
+            You can drag ideas from your Inbox into scenes, helping you
+            transform playful word combinations into structured story content.
           </p>
         </div>
       ),
@@ -93,8 +99,8 @@ export function WritePage() {
         <div>
           <h3 style={{ marginTop: 0 }}>The Editor</h3>
           <p>
-            This is where you write your scene content. Everything auto-saves as you
-            type!
+            This is where you write your scene content. Everything auto-saves as
+            you type!
           </p>
           <p>
             You can also drag text from your Inbox directly into the editor to
@@ -110,7 +116,8 @@ export function WritePage() {
           <h2 style={{ marginTop: 0 }}>You're All Set! 🎉</h2>
           <p>
             Now you know the basics of DraftDrop! Play the game when you need
-            inspiration, organize ideas in your Inbox, and develop them into scenes.
+            inspiration, organize ideas in your Inbox, and develop them into
+            scenes.
           </p>
           <p>Happy writing!</p>
         </div>
@@ -547,100 +554,110 @@ export function WritePage() {
               flexDirection: 'column',
             }}
           >
-          <div
-            style={{
-              padding: '16px 12px',
-              borderBottom: `1px solid ${theme.colors.border}`,
-            }}
-          >
-            <button
-              onClick={handleCreateScene}
+            <div
               style={{
-                width: '100%',
-                padding: '10px',
-                background: theme.colors.primary,
-                color: theme.colors.text,
-                border: 'none',
-                borderRadius: 8,
-                cursor: 'pointer',
-                fontSize: 14,
-                fontWeight: 600,
+                padding: '16px 12px',
+                borderBottom: `1px solid ${theme.colors.border}`,
               }}
             >
-              + New Scene
-            </button>
-          </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
-            {scenes.map((scene, index) => (
-              <div
-                key={scene.id}
+              <button
+                onClick={handleCreateScene}
                 style={{
-                  marginBottom: 4,
-                  position: 'relative',
+                  width: '100%',
+                  padding: '10px',
+                  background: theme.colors.primary,
+                  color: theme.colors.primaryText,
+                  border: 'none',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: 600,
                 }}
               >
-                <button
-                  onClick={() => setActiveSceneId(scene.id)}
+                + New Scene
+              </button>
+            </div>
+            <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+              {scenes.map((scene, index) => (
+                <div
+                  key={scene.id}
                   style={{
-                    width: '100%',
-                    padding: '12px',
-                    paddingRight: '36px',
-                    background:
-                      activeSceneId === scene.id
-                        ? theme.colors.backgroundSecondary
-                        : 'transparent',
-                    border:
-                      activeSceneId === scene.id
-                        ? `2px solid ${theme.colors.primary}`
-                        : '2px solid transparent',
-                    borderRadius: 8,
-                    color: theme.colors.text,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    fontSize: 14,
+                    marginBottom: 4,
+                    position: 'relative',
                   }}
                 >
-                  <div style={{ fontWeight: 600 }}>
-                    {scene.title || `Scene ${index + 1}`}
-                  </div>
-                  <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>
-                    {scene.text.split(/\s+/).filter(Boolean).length} words
-                  </div>
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setEditingScene(scene);
-                  }}
-                  style={{
-                    position: 'absolute',
-                    top: '8px',
-                    right: '8px',
-                    background: 'none',
-                    border: 'none',
-                    color: theme.colors.textSecondary,
-                    fontSize: 16,
-                    cursor: 'pointer',
-                    padding: '4px',
-                  }}
-                  title="Scene settings"
-                >
-                  ⚙️
-                </button>
-              </div>
-            ))}
+                  <button
+                    onClick={() => setActiveSceneId(scene.id)}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      paddingRight: '36px',
+                      background:
+                        activeSceneId === scene.id
+                          ? theme.colors.backgroundSecondary
+                          : 'transparent',
+                      border:
+                        activeSceneId === scene.id
+                          ? `2px solid ${theme.colors.primary}`
+                          : '2px solid transparent',
+                      borderRadius: 8,
+                      color: theme.colors.text,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      fontSize: 14,
+                    }}
+                  >
+                    <div style={{ fontWeight: 600 }}>
+                      {scene.title || `Scene ${index + 1}`}
+                    </div>
+                    <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>
+                      {scene.text.split(/\s+/).filter(Boolean).length} words
+                    </div>
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingScene(scene);
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      background: 'none',
+                      border: 'none',
+                      color: theme.colors.textSecondary,
+                      fontSize: 16,
+                      cursor: 'pointer',
+                      padding: '4px',
+                    }}
+                    title="Scene settings"
+                  >
+                    ⚙️
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
         )}
 
         {/* Editor */}
-        <div className="editor-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <div
+          className="editor-container"
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+          }}
+        >
           {/* Toggle Scene List Button */}
-          <div style={{ 
-            padding: '8px 12px', 
-            borderBottom: `1px solid ${theme.colors.border}`,
-            background: theme.colors.backgroundTertiary,
-          }}>
+          <div
+            style={{
+              padding: '8px 12px',
+              borderBottom: `1px solid ${theme.colors.border}`,
+              background: theme.colors.backgroundTertiary,
+            }}
+          >
             <button
               onClick={() => setShowSceneList(!showSceneList)}
               style={{
@@ -662,29 +679,29 @@ export function WritePage() {
               {showSceneList ? '◧' : '☰'}
             </button>
           </div>
-          
+
           <div style={{ flex: 1, minHeight: 0 }}>
-          {activeScene ? (
-            <Editor
-              key={activeScene.id}
-              content={activeScene.text}
-              onChange={(text) => updateSceneText(activeScene.id, text)}
-              saveStatus={saveStatus}
-              onSave={saveNow}
-            />
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-                color: theme.colors.textSecondary,
-              }}
-            >
-              Create a scene to start writing
-            </div>
-          )}
+            {activeScene ? (
+              <Editor
+                key={activeScene.id}
+                content={activeScene.text}
+                onChange={(text) => updateSceneText(activeScene.id, text)}
+                saveStatus={saveStatus}
+                onSave={saveNow}
+              />
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: '100%',
+                  color: theme.colors.textSecondary,
+                }}
+              >
+                Create a scene to start writing
+              </div>
+            )}
           </div>
         </div>
 

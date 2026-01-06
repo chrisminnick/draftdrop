@@ -413,8 +413,8 @@ export function FallingWords({
             onClick={handleStart}
             style={{
               padding: '12px 32px',
-              background: theme.primary,
-              color: theme.background,
+              background: theme.colors.primary,
+              color: theme.colors.primaryText,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',

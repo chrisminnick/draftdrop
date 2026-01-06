@@ -3,6 +3,7 @@
 ## Overview
 
 The DraftDrop tutorial system provides a guided walkthrough for first-time users, explaining how to:
+
 1. Create a new project
 2. Play the Falling Words game
 3. Use scenes and the inbox for writing
@@ -22,6 +23,7 @@ The DraftDrop tutorial system provides a guided walkthrough for first-time users
 A React context that manages the tutorial state across the application:
 
 **Features:**
+
 - Provides `startTutorial()` method to initiate a tutorial on any page
 - Provides `skipTutorial()` method to skip and mark as completed
 - Integrates with Joyride component for rendering the tutorial UI
@@ -29,6 +31,7 @@ A React context that manages the tutorial state across the application:
 - Automatically marks tutorial as completed when user finishes
 
 **Usage:**
+
 ```tsx
 import { useTutorial } from '../contexts/TutorialContext';
 
@@ -38,7 +41,12 @@ const { startTutorial } = useTutorial();
 const steps = [
   {
     target: '.my-element',
-    content: <div><h3>Title</h3><p>Description</p></div>,
+    content: (
+      <div>
+        <h3>Title</h3>
+        <p>Description</p>
+      </div>
+    ),
   },
 ];
 
@@ -49,6 +57,7 @@ startTutorial(steps, 'page-name');
 #### 2. User Model Updates (`server/src/models/User.ts`)
 
 Added `hasCompletedTutorial` field to track tutorial completion:
+
 ```typescript
 hasCompletedTutorial: { type: Boolean, default: false }
 ```
@@ -56,11 +65,13 @@ hasCompletedTutorial: { type: Boolean, default: false }
 #### 3. Auth API Updates (`server/src/routes/authRoutes.ts`)
 
 Added `/auth/complete-tutorial` endpoint to mark tutorial as completed:
+
 - **Method:** POST
 - **Authentication:** Required
 - **Response:** Updated user object with `hasCompletedTutorial: true`
 
 Updated existing endpoints to include `hasCompletedTutorial`:
+
 - `/auth/register`
 - `/auth/login`
 - `/auth/me`
@@ -68,6 +79,7 @@ Updated existing endpoints to include `hasCompletedTutorial`:
 #### 4. AuthContext Updates (`client/src/contexts/AuthContext.tsx`)
 
 Added:
+
 - `hasCompletedTutorial` field to User interface
 - `completeTutorial()` method to call the API endpoint
 
@@ -78,6 +90,7 @@ Added:
 **Triggers:** When a new user (hasn't completed tutorial) has no projects
 
 **Steps:**
+
 1. Welcome message introducing DraftDrop
 2. Highlights the "New Project" button and explains project creation
 
@@ -86,6 +99,7 @@ Added:
 **Triggers:** When a first-time user navigates to the play page for the first time
 
 **Steps:**
+
 1. Introduction to the Falling Words game
 2. Explanation of how to play
 3. Points to the "Write" button for the next step
@@ -95,6 +109,7 @@ Added:
 **Triggers:** When a first-time user navigates to the write page with at least one scene
 
 **Steps:**
+
 1. Welcome to the writing space
 2. Explanation of scenes and scene list
 3. Introduction to the Inbox
@@ -114,12 +129,15 @@ Added:
 Throughout the app, key UI elements are tagged with `data-tour` attributes for tutorial targeting:
 
 **ProjectPickerPage:**
+
 - `data-tour="new-project"` - New Project button
 
 **PlayPage:**
+
 - `data-tour="write-button"` - Write button
 
 **WritePage:**
+
 - `data-tour="inbox-button"` - Inbox button
 - `class="scene-list"` - Scene list sidebar
 - `class="editor-container"` - Editor section
@@ -148,7 +166,7 @@ import { Step } from 'react-joyride';
 const MyPage = () => {
   const { user } = useAuth();
   const { startTutorial } = useTutorial();
-  
+
   const tutorialSteps: Step[] = [
     {
       target: '.my-element',
@@ -161,7 +179,7 @@ const MyPage = () => {
       placement: 'bottom', // or 'top', 'left', 'right', 'center'
     },
   ];
-  
+
   useEffect(() => {
     if (!loading && user && !user.hasCompletedTutorial) {
       setTimeout(() => {
@@ -169,7 +187,7 @@ const MyPage = () => {
       }, 500);
     }
   }, [loading, user]);
-  
+
   return (
     <div>
       <div className="my-element" data-tour="my-element">
@@ -183,6 +201,7 @@ const MyPage = () => {
 ### Styling
 
 Tutorial styling is controlled in `TutorialContext.tsx` and uses theme colors:
+
 - Primary color for buttons
 - Background/surface colors for tooltips
 - Text colors for readability
@@ -190,5 +209,6 @@ Tutorial styling is controlled in `TutorialContext.tsx` and uses theme colors:
 ## Dependencies
 
 New package added to `client/package.json`:
+
 - `react-joyride@^2.9.3`
 - `@types/react-joyride` (dev dependency)
