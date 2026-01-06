@@ -517,7 +517,7 @@ export function FallingWords({
                   position: 'absolute',
                   left: `${word.x}%`,
                   top: `${progress * 100}%`,
-                  fontSize: 32,
+                  fontSize: 64,
                   opacity: 0.4,
                   userSelect: 'none',
                   pointerEvents: 'none',
