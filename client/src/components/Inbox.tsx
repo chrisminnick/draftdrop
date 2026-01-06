@@ -438,7 +438,7 @@ export function Inbox({
                       background: theme.colors.primary,
                       border: 'none',
                       borderRadius: 6,
-                      color: theme.colors.text,
+                      color: '#ffffff',
                       cursor: 'pointer',
                       fontSize: 12,
                       fontWeight: 600,

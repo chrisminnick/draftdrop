@@ -510,7 +510,7 @@ export function WritePage() {
               background: showInbox
                 ? theme.colors.primary
                 : theme.colors.backgroundSecondary,
-              color: theme.colors.text,
+              color: showInbox ? '#ffffff' : theme.colors.text,
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',
