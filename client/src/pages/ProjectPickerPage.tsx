@@ -216,7 +216,7 @@ export function ProjectPickerPage() {
             width: '100%',
             padding: '24px',
             background: theme.colors.primary,
-            color: theme.colors.text,
+            color: '#ffffff',
             border: 'none',
             borderRadius: 12,
             fontSize: 18,
