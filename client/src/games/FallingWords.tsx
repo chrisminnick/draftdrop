@@ -149,10 +149,10 @@ export function FallingWords({
       Math.random() < 0.15
     ) {
       // Find non-overlapping position
-      let x = Math.random() * 70 + 15;
+      let x = Math.random() * 85 + 5;
       let attempts = 0;
       while (wouldOverlap(x, words) && attempts < 10) {
-        x = Math.random() * 70 + 15;
+        x = Math.random() * 85 + 5;
         attempts++;
       }
       
@@ -174,10 +174,10 @@ export function FallingWords({
     const wordList = isSpecial ? SPECIAL_WORDS : WORDS;
 
     // Find non-overlapping position
-    let x = Math.random() * 70 + 15;
+    let x = Math.random() * 85 + 5;
     let attempts = 0;
     while (wouldOverlap(x, words) && attempts < 10) {
-      x = Math.random() * 70 + 15;
+      x = Math.random() * 85 + 5;
       attempts++;
     }
 
