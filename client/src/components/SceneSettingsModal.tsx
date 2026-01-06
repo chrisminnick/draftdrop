@@ -36,8 +36,13 @@ export function SceneSettingsModal({
   const [linkCopied, setLinkCopied] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [lastPublishedContent, setLastPublishedContent] = useState<string | null>(null);
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+  
+  // Check if content has changed since last publish
+  const hasContentChanged = lastPublishedContent !== null && scene.text !== lastPublishedContent;
+  const isPublished = lastPublishedContent !== null && !hasContentChanged;
 
   const handleSave = () => {
     onSave({
@@ -97,7 +102,8 @@ export function SceneSettingsModal({
         throw new Error(error.error || 'Failed to publish scene');
       }
 
-      // Success - you might want to show a success message
+      // Success - track the published content
+      setLastPublishedContent(scene.text);
       setPublishing(false);
     } catch (err) {
       console.error('Failed to publish scene:', err);
@@ -410,21 +416,26 @@ export function SceneSettingsModal({
                 
                 <button
                   onClick={handlePublish}
-                  disabled={publishing}
+                  disabled={publishing || isPublished}
                   style={{
                     width: '100%',
                     padding: '12px',
                     marginBottom: 16,
-                    background: publishing ? theme.colors.border : theme.colors.success,
+                    background: isPublished 
+                      ? theme.colors.success 
+                      : publishing 
+                        ? theme.colors.border 
+                        : theme.colors.primary,
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: 8,
                     fontSize: 16,
                     fontWeight: 600,
-                    cursor: publishing ? 'not-allowed' : 'pointer',
+                    cursor: (publishing || isPublished) ? 'not-allowed' : 'pointer',
+                    opacity: (publishing || isPublished) ? 0.7 : 1,
                   }}
                 >
-                  {publishing ? 'Publishing...' : '🚀 Publish Scene'}
+                  {publishing ? 'Publishing...' : isPublished ? '✓ Published!' : '🚀 Publish Scene'}
                 </button>
                 
                 {publishError && (
