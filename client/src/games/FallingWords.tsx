@@ -149,10 +149,10 @@ export function FallingWords({
       Math.random() < 0.50
     ) {
       // Find non-overlapping position
-      let x = Math.random() * 85 + 5;
+      let x = Math.random() * 100;
       let attempts = 0;
       while (wouldOverlap(x, existingWords) && attempts < 10) {
-        x = Math.random() * 85 + 5;
+        x = Math.random() * 100;
         attempts++;
       }
       
@@ -174,10 +174,10 @@ export function FallingWords({
     const wordList = isSpecial ? SPECIAL_WORDS : WORDS;
 
     // Find non-overlapping position
-    let x = Math.random() * 85 + 5;
+    let x = Math.random() * 100;
     let attempts = 0;
     while (wouldOverlap(x, existingWords) && attempts < 10) {
-      x = Math.random() * 85 + 5;
+      x = Math.random() * 100;
       attempts++;
     }
 
@@ -521,6 +521,7 @@ export function FallingWords({
                   opacity: 0.4,
                   userSelect: 'none',
                   pointerEvents: 'none',
+                  transform: 'translateX(-50%)',
                   willChange: 'top',
                 }}
               >
@@ -570,7 +571,7 @@ export function FallingWords({
                   ? `0 4px 12px ${theme.colors.overlay}`
                   : `0 4px 12px ${theme.colors.primary}4D`,
                 transition: isMatching ? 'all 0.1s ease' : 'none',
-                transform: isMatching ? 'scale(1.05)' : 'scale(1)',
+                transform: isMatching ? 'translateX(-50%) scale(1.05)' : 'translateX(-50%)',
                 willChange: 'top',
               }}
             >
