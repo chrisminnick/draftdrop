@@ -68,29 +68,30 @@ if (process.env.NODE_ENV === 'production') {
       let html = fs.readFileSync(indexPath, 'utf-8');
       
       // Replace default meta tags with scene-specific ones
+      // Handle multi-line meta tags by matching across newlines
       html = html
         .replace(
-          /<meta property="og:title" content="[^"]*" \/>/,
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
           `<meta property="og:title" content="${pageTitle.replace(/"/g, '&quot;')}" />`
         )
         .replace(
-          /<meta property="og:description" content="[^"]*" \/>/,
+          /<meta\s+property="og:description"\s+content="[^"]*"[\s\S]*?\/?>/,
           `<meta property="og:description" content="${pageDescription.replace(/"/g, '&quot;')}" />`
         )
         .replace(
-          /<meta property="og:url" content="[^"]*" \/>/,
+          /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
           `<meta property="og:url" content="${pageUrl}" />`
         )
         .replace(
-          /<meta property="og:type" content="[^"]*" \/>/,
+          /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
           `<meta property="og:type" content="article" />`
         )
         .replace(
-          /<meta name="twitter:title" content="[^"]*" \/>/,
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
           `<meta name="twitter:title" content="${pageTitle.replace(/"/g, '&quot;')}" />`
         )
         .replace(
-          /<meta name="twitter:description" content="[^"]*" \/>/,
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
           `<meta name="twitter:description" content="${pageDescription.replace(/"/g, '&quot;')}" />`
         )
         .replace(
