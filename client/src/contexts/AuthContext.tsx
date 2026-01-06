@@ -16,6 +16,7 @@ export interface User {
   avatar?: string;
   createdAt?: string;
   updatedAt?: string;
+  hasCompletedTutorial?: boolean;
 }
 
 interface AuthContextType {
@@ -28,6 +29,7 @@ interface AuthContextType {
   updateProfile: (data: { name?: string; avatar?: string }) => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (token: string, newPassword: string) => Promise<void>;
+  completeTutorial: () => Promise<void>;
   isAdmin: boolean;
 }
 
@@ -167,6 +169,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const completeTutorial = async () => {
+    if (!token) throw new Error('Not authenticated');
+
+    const response = await fetch(`${API_URL}/auth/complete-tutorial`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to complete tutorial');
+    }
+
+    const updatedUser = await response.json();
+    setUser(updatedUser);
+  };
+
   const value: AuthContextType = {
     user,
     token,
@@ -177,6 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     updateProfile,
     forgotPassword,
     resetPassword,
+    completeTutorial,
     isAdmin: user?.role === 'admin',
   };
 

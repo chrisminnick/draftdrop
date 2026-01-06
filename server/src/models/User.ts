@@ -9,6 +9,7 @@ const UserSchema = new mongoose.Schema(
     avatar: { type: String, default: '👤' },
     resetToken: { type: String, default: null },
     resetTokenExpiry: { type: Date, default: null },
+    hasCompletedTutorial: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

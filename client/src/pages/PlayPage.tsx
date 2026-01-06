@@ -11,14 +11,17 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserMenu } from '../components/UserMenu';
+import { useTutorial } from '../contexts/TutorialContext';
+import { Step } from 'react-joyride';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function PlayPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { theme } = useTheme();
+  const { startTutorial } = useTutorial();
   const { loadProjectData, projects, scenes } = useAppStore();
   const [loading, setLoading] = useState(true);
   const [wordPacks, setWordPacks] = useState<CustomWordPack[]>([]);
@@ -37,6 +40,50 @@ export function PlayPage() {
 
   // Combine character names and locations for special words
   const specialWords = [...characterNames, ...locationNames];
+
+  const tutorialSteps: Step[] = [
+    {
+      target: 'body',
+      content: (
+        <div>
+          <h2 style={{ marginTop: 0 }}>The Falling Words Game 🎮</h2>
+          <p>
+            This is where the magic happens! The Falling Words game helps you overcome
+            writer's block by turning writing into a fun, pressure-free activity.
+          </p>
+        </div>
+      ),
+      placement: 'center',
+    },
+    {
+      target: 'main',
+      content: (
+        <div>
+          <h3 style={{ marginTop: 0 }}>How to Play</h3>
+          <p>
+            Words will fall from the top of the screen. Type them before they reach the
+            bottom! As you type, you'll create sentences that might spark story ideas.
+          </p>
+          <p>
+            Don't worry about making perfect sense - just let the words flow! Any text
+            you create will be saved to your Inbox.
+          </p>
+        </div>
+      ),
+    },
+    {
+      target: 'button[data-tour="write-button"]',
+      content: (
+        <div>
+          <h3 style={{ marginTop: 0 }}>Ready to Write?</h3>
+          <p>
+            When you're done playing, click "Write" to organize your ideas into scenes.
+            Let's check that out next!
+          </p>
+        </div>
+      ),
+    },
+  ];
 
   useEffect(() => {
     if (projectId) {
@@ -61,6 +108,15 @@ export function PlayPage() {
       });
     }
   }, [projectId, loadProjectData]);
+
+  useEffect(() => {
+    // Start tutorial for first-time users when they reach this page
+    if (!loading && user && !user.hasCompletedTutorial && project) {
+      setTimeout(() => {
+        startTutorial(tutorialSteps, 'play');
+      }, 500);
+    }
+  }, [loading, user, project]);
 
   const handleAddText = async (text: string) => {
     if (!projectId || !token) return;
@@ -146,6 +202,7 @@ export function PlayPage() {
           className="header-actions"
         >
           <button
+            data-tour="write-button"
             onClick={() => navigate(`/project/${projectId}/write`)}
             style={{
               padding: '8px 20px',

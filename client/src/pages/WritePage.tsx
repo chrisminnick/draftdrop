@@ -8,6 +8,8 @@ import { type Scene } from '../db';
 import { useAuth } from '../contexts/AuthContext';
 import { UserMenu } from '../components/UserMenu';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTutorial } from '../contexts/TutorialContext';
+import { Step } from 'react-joyride';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -25,8 +27,9 @@ interface ServerScene {
 export function WritePage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { theme } = useTheme();
+  const { startTutorial } = useTutorial();
   const { projects } = useAppStore();
   const [loading, setLoading] = useState(true);
   const [scenes, setScenes] = useState<Scene[]>([]);
@@ -40,6 +43,81 @@ export function WritePage() {
     // Auto-hide on mobile initially
     return window.innerWidth > 768;
   });
+
+  const tutorialSteps: Step[] = [
+    {
+      target: 'body',
+      content: (
+        <div>
+          <h2 style={{ marginTop: 0 }}>Welcome to the Writing Space! ✍️</h2>
+          <p>
+            This is where you'll organize and develop your story ideas. Let me show you
+            around!
+          </p>
+        </div>
+      ),
+      placement: 'center',
+    },
+    {
+      target: '.scene-list',
+      content: (
+        <div>
+          <h3 style={{ marginTop: 0 }}>Scenes</h3>
+          <p>
+            Your story is organized into scenes. Each scene is a separate section where
+            you can write and develop different parts of your story.
+          </p>
+          <p>Click "New Scene" to create additional scenes as your story grows!</p>
+        </div>
+      ),
+      disableBeacon: true,
+    },
+    {
+      target: 'button[data-tour="inbox-button"]',
+      content: (
+        <div>
+          <h3 style={{ marginTop: 0 }}>The Inbox</h3>
+          <p>
+            All the text you create while playing the Falling Words game appears here!
+          </p>
+          <p>
+            You can drag ideas from your Inbox into scenes, helping you transform
+            playful word combinations into structured story content.
+          </p>
+        </div>
+      ),
+    },
+    {
+      target: '.editor-container',
+      content: (
+        <div>
+          <h3 style={{ marginTop: 0 }}>The Editor</h3>
+          <p>
+            This is where you write your scene content. Everything auto-saves as you
+            type!
+          </p>
+          <p>
+            You can also drag text from your Inbox directly into the editor to
+            incorporate your game-generated ideas.
+          </p>
+        </div>
+      ),
+    },
+    {
+      target: 'body',
+      content: (
+        <div>
+          <h2 style={{ marginTop: 0 }}>You're All Set! 🎉</h2>
+          <p>
+            Now you know the basics of DraftDrop! Play the game when you need
+            inspiration, organize ideas in your Inbox, and develop them into scenes.
+          </p>
+          <p>Happy writing!</p>
+        </div>
+      ),
+      placement: 'center',
+    },
+  ];
 
   const loadScenes = async () => {
     if (!projectId || !token) {
@@ -101,6 +179,15 @@ export function WritePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, token]);
+
+  useEffect(() => {
+    // Start tutorial for first-time users when they reach this page
+    if (!loading && user && !user.hasCompletedTutorial && scenes.length > 0) {
+      setTimeout(() => {
+        startTutorial(tutorialSteps, 'write', true); // Mark as final tutorial
+      }, 500);
+    }
+  }, [loading, user, scenes]);
 
   useEffect(() => {
     if (scenes.length > 0 && !activeSceneId) {
@@ -377,6 +464,7 @@ export function WritePage() {
             )}
           </div>
           <button
+            data-tour="inbox-button"
             onClick={() => setShowInbox(!showInbox)}
             style={{
               padding: '8px 20px',
@@ -546,7 +634,7 @@ export function WritePage() {
         )}
 
         {/* Editor */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <div className="editor-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           {/* Toggle Scene List Button */}
           <div style={{ 
             padding: '8px 12px', 

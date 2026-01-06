@@ -5,22 +5,63 @@ import { ProjectSettingsModal } from '../components/ProjectSettingsModal';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserMenu } from '../components/UserMenu';
+import { useTutorial } from '../contexts/TutorialContext';
+import { Step } from 'react-joyride';
 import logo from '../images/draftdrop-logo-cropped.png';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export function ProjectPickerPage() {
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { theme } = useTheme();
+  const { startTutorial } = useTutorial();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
+  const tutorialSteps: Step[] = [
+    {
+      target: 'body',
+      content: (
+        <div>
+          <h2 style={{ marginTop: 0 }}>Welcome to DraftDrop! 🎉</h2>
+          <p>
+            DraftDrop is a creative writing tool that helps you overcome writer's block
+            by making writing fun and playful. Let's take a quick tour!
+          </p>
+        </div>
+      ),
+      placement: 'center',
+    },
+    {
+      target: 'button[data-tour="new-project"]',
+      content: (
+        <div>
+          <h3 style={{ marginTop: 0 }}>Create Your First Project</h3>
+          <p>
+            Click here to create a new writing project. You'll set a title, genre,
+            and add characters to your story.
+          </p>
+        </div>
+      ),
+    },
+  ];
+
   useEffect(() => {
     loadProjects();
   }, [token]);
+
+  useEffect(() => {
+    // Start tutorial for first-time users
+    if (!loading && user && !user.hasCompletedTutorial && projects.length === 0) {
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        startTutorial(tutorialSteps, 'project-picker');
+      }, 500);
+    }
+  }, [loading, user, projects]);
 
   const loadProjects = async () => {
     if (!token) return;
@@ -169,6 +210,7 @@ export function ProjectPickerPage() {
 
         {/* New Project Button */}
         <button
+          data-tour="new-project"
           onClick={() => navigate('/new-project')}
           style={{
             width: '100%',
