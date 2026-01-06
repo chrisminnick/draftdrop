@@ -315,7 +315,7 @@ export function SceneSettingsModal({
               flex: 1,
               padding: '12px',
               background: theme.colors.primary,
-              color: theme.colors.text,
+              color: '#ffffff',
               border: 'none',
               borderRadius: 8,
               fontSize: 16,
