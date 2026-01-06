@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -7,6 +7,8 @@ import { useTheme } from '../contexts/ThemeContext';
 type EditorProps = {
   content: string;
   onChange: (content: string) => void;
+  saveStatus?: 'saved' | 'saving' | 'unsaved';
+  onSave?: () => void;
 };
 
 // Convert plain text with \n\n separators to HTML paragraphs
@@ -16,8 +18,11 @@ function textToHtml(text: string): string {
   return paragraphs.map((p) => `<p>${p}</p>`).join('');
 }
 
-export function Editor({ content, onChange }: EditorProps) {
+export function Editor({ content, onChange, saveStatus, onSave }: EditorProps) {
   const { theme } = useTheme();
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+  const previousContentLengthRef = useRef(0);
+  
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -50,6 +55,18 @@ export function Editor({ content, onChange }: EditorProps) {
   useEffect(() => {
     if (editor && content !== editor.getText()) {
       editor.commands.setContent(textToHtml(content));
+    }
+  }, [content, editor]);
+
+  // Auto-scroll to bottom when content is added
+  useEffect(() => {
+    if (editor && editorContainerRef.current) {
+      const currentLength = editor.state.doc.textContent.length;
+      if (currentLength > previousContentLengthRef.current) {
+        // Content was added, scroll to bottom
+        editorContainerRef.current.scrollTop = editorContainerRef.current.scrollHeight;
+      }
+      previousContentLengthRef.current = currentLength;
     }
   }, [content, editor]);
 
@@ -113,9 +130,61 @@ export function Editor({ content, onChange }: EditorProps) {
         >
           I
         </button>
+        
+        {/* Save Status (inline with word count) */}
+        {saveStatus && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 12,
+              color: theme.colors.textSecondary,
+              marginLeft: 'auto',
+            }}
+          >
+            {saveStatus === 'saving' && (
+              <>
+                <span style={{ opacity: 0.7 }}>●</span>
+                <span>Saving...</span>
+              </>
+            )}
+            {saveStatus === 'unsaved' && (
+              <>
+                <span style={{ color: theme.colors.error }}>●</span>
+                <span>Unsaved</span>
+                {onSave && (
+                  <button
+                    onClick={onSave}
+                    style={{
+                      padding: '4px 10px',
+                      background: theme.colors.primary,
+                      color: theme.colors.text,
+                      border: 'none',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
+                    title="Save now (Ctrl+S)"
+                  >
+                    Save
+                  </button>
+                )}
+              </>
+            )}
+            {saveStatus === 'saved' && (
+              <>
+                <span style={{ color: theme.colors.success }}>●</span>
+                <span>Saved</span>
+              </>
+            )}
+          </div>
+        )}
+        
         <div
           style={{
-            marginLeft: 'auto',
+            marginLeft: saveStatus ? 16 : 'auto',
             fontSize: 13,
             opacity: 0.9,
             color: theme.colors.text,
@@ -127,10 +196,12 @@ export function Editor({ content, onChange }: EditorProps) {
 
       {/* Editor */}
       <div
+        ref={editorContainerRef}
         style={{
           flex: 1,
           overflowY: 'auto',
           background: theme.colors.backgroundSecondary,
+          minHeight: 0,
         }}
       >
         <EditorContent editor={editor} />

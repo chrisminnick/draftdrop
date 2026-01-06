@@ -129,21 +129,6 @@ export function PlayPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              padding: '8px 20px',
-              background: theme.colors.backgroundTertiary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            ← Projects
-          </button>
           <h1
             style={{
               margin: 0,
@@ -164,7 +149,7 @@ export function PlayPage() {
             onClick={() => navigate(`/project/${projectId}/write`)}
             style={{
               padding: '8px 20px',
-              background: theme.colors.backgroundTertiary,
+              background: theme.colors.backgroundSecondary,
               color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
@@ -174,6 +159,21 @@ export function PlayPage() {
             }}
           >
             ✍️ Write
+          </button>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              padding: '8px 20px',
+              background: theme.colors.backgroundSecondary,
+              color: theme.colors.text,
+              border: 'none',
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
+            📁 Projects
           </button>
           <UserMenu />
         </div>

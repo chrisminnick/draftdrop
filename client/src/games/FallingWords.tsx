@@ -117,11 +117,28 @@ export function FallingWords({
   const [captured, setCaptured] = useState<string[]>([]);
   const [currentInput, setCurrentInput] = useState('');
   const intervalRef = useRef<NodeJS.Timeout>();
+  const capturedBoxRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll captured words to bottom when new words are added
+  useEffect(() => {
+    if (capturedBoxRef.current) {
+      capturedBoxRef.current.scrollTop = capturedBoxRef.current.scrollHeight;
+    }
+  }, [captured]);
 
   // Remove decorative elements when theme changes
   useEffect(() => {
     setWords((prev) => prev.filter((w) => w.type !== 'decorative'));
   }, [theme]);
+
+  // Check if a new word would overlap with existing words
+  const wouldOverlap = (newX: number, existingWords: Word[]): boolean => {
+    const wordWidth = 15; // Approximate % width of a word box
+    return existingWords.some((w) => {
+      const distance = Math.abs(newX - w.x);
+      return distance < wordWidth;
+    });
+  };
 
   const spawnWord = (forceSpecial = false): Word => {
     // 15% chance of decorative element if available
@@ -131,12 +148,20 @@ export function FallingWords({
       theme.decorativeElements.length > 0 &&
       Math.random() < 0.15
     ) {
+      // Find non-overlapping position
+      let x = Math.random() * 70 + 15;
+      let attempts = 0;
+      while (wouldOverlap(x, words) && attempts < 10) {
+        x = Math.random() * 70 + 15;
+        attempts++;
+      }
+      
       return {
         id: Math.random().toString(36).substr(2, 9),
         text: theme.decorativeElements[
           Math.floor(Math.random() * theme.decorativeElements.length)
         ],
-        x: Math.random() * 70 + 15, // 15-85%
+        x,
         startTime: Date.now(),
         duration: 10000 / speed, // Slower fall for decorative elements
         type: 'decorative',
@@ -148,10 +173,18 @@ export function FallingWords({
       forceSpecial || (SPECIAL_WORDS.length > 0 && Math.random() < 0.2);
     const wordList = isSpecial ? SPECIAL_WORDS : WORDS;
 
+    // Find non-overlapping position
+    let x = Math.random() * 70 + 15;
+    let attempts = 0;
+    while (wouldOverlap(x, words) && attempts < 10) {
+      x = Math.random() * 70 + 15;
+      attempts++;
+    }
+
     return {
       id: Math.random().toString(36).substr(2, 9),
       text: wordList[Math.floor(Math.random() * wordList.length)],
-      x: Math.random() * 70 + 15, // 15-85%
+      x,
       startTime: Date.now(),
       duration: 8000 / speed, // Base duration 8 seconds, adjusted by speed
       type: isSpecial ? 'special' : 'regular',
@@ -500,11 +533,16 @@ export function FallingWords({
             <div
               key={word.id}
               onClick={() => handleWordClick(word)}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                handleWordClick(word);
+              }}
               style={{
                 position: 'absolute',
                 left: `${word.x}%`,
                 top: `${progress * 100}%`,
-                padding: '12px 20px',
+                padding: '16px 24px',
+                minWidth: '80px',
                 background: isMatching
                   ? theme.colors.accent
                   : word.type === 'special'
@@ -519,6 +557,8 @@ export function FallingWords({
                 fontWeight: 600,
                 cursor: 'pointer',
                 userSelect: 'none',
+                touchAction: 'none',
+                WebkitTapHighlightColor: 'transparent',
                 border: isMatching
                   ? `2px solid ${theme.colors.accent}`
                   : word.type === 'special'
@@ -582,6 +622,7 @@ export function FallingWords({
       {/* Captured Words Display */}
       {captured.length > 0 && (
         <div
+          ref={capturedBoxRef}
           style={{
             padding: 24,
             borderTop: `1px solid ${theme.border}`,

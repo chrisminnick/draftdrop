@@ -36,6 +36,10 @@ export function WritePage() {
   const [editingScene, setEditingScene] = useState<Scene | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const saveTimeoutRef = useRef<NodeJS.Timeout>();
+  const [showSceneList, setShowSceneList] = useState(() => {
+    // Auto-hide on mobile initially
+    return window.innerWidth > 768;
+  });
 
   const loadScenes = async () => {
     if (!projectId || !token) {
@@ -309,21 +313,6 @@ export function WritePage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              padding: '8px 20px',
-              background: theme.colors.backgroundTertiary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            ← Projects
-          </button>
           <h1
             style={{
               margin: 0,
@@ -340,8 +329,9 @@ export function WritePage() {
           style={{ display: 'flex', gap: 12, alignItems: 'center' }}
           className="header-actions"
         >
-          {/* Save status indicator */}
+          {/* Save status indicator - hidden on mobile, shown in editor toolbar */}
           <div
+            className="save-status-header"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -436,6 +426,21 @@ export function WritePage() {
           >
             🎮 Play
           </button>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              padding: '8px 20px',
+              background: theme.colors.backgroundSecondary,
+              color: theme.colors.text,
+              border: 'none',
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
+            📁 Projects
+          </button>
           <UserMenu />
         </div>
       </header>
@@ -443,15 +448,17 @@ export function WritePage() {
       {/* Main Content */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         {/* Scene List */}
-        <div
-          style={{
-            width: 240,
-            background: theme.colors.backgroundTertiary,
-            borderRight: `1px solid ${theme.colors.border}`,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
+        {showSceneList && (
+          <div
+            className="scene-list"
+            style={{
+              width: 240,
+              background: theme.colors.backgroundTertiary,
+              borderRight: `1px solid ${theme.colors.border}`,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
           <div
             style={{
               padding: '16px 12px',
@@ -536,14 +543,46 @@ export function WritePage() {
             ))}
           </div>
         </div>
+        )}
 
         {/* Editor */}
-        <div style={{ flex: 1, position: 'relative' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          {/* Toggle Scene List Button */}
+          <div style={{ 
+            padding: '8px 12px', 
+            borderBottom: `1px solid ${theme.colors.border}`,
+            background: theme.colors.backgroundTertiary,
+          }}>
+            <button
+              onClick={() => setShowSceneList(!showSceneList)}
+              style={{
+                padding: '6px 12px',
+                background: theme.colors.background,
+                color: theme.colors.text,
+                border: `1px solid ${theme.colors.border}`,
+                borderRadius: 6,
+                cursor: 'pointer',
+                fontSize: 18,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 40,
+                height: 32,
+              }}
+              title={showSceneList ? 'Hide scenes' : 'Show scenes'}
+            >
+              {showSceneList ? '◧' : '☰'}
+            </button>
+          </div>
+          
+          <div style={{ flex: 1, minHeight: 0 }}>
           {activeScene ? (
             <Editor
               key={activeScene.id}
               content={activeScene.text}
               onChange={(text) => updateSceneText(activeScene.id, text)}
+              saveStatus={saveStatus}
+              onSave={saveNow}
             />
           ) : (
             <div
@@ -558,6 +597,7 @@ export function WritePage() {
               Create a scene to start writing
             </div>
           )}
+          </div>
         </div>
 
         {/* Inbox */}

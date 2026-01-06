@@ -104,6 +104,13 @@ h6 {
     max-width: 100vw;
     overflow-x: hidden;
   }
+  
+  /* Hide save status on mobile - will be in toolbar */
+  @media (max-width: 768px) {
+    .save-status-header {
+      display: none !important;
+    }
+  }
 }
 
 @media (max-width: 480px) {
