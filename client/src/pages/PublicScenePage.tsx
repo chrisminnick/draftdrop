@@ -261,12 +261,12 @@ export function PublicScenePage() {
               fontSize: 18,
               lineHeight: 1.8,
               color: theme.colors.text,
-              whiteSpace: 'pre-wrap',
               marginBottom: 48,
             }}
-          >
-            {data.scene.text || 'This scene has no content yet.'}
-          </div>
+            dangerouslySetInnerHTML={{
+              __html: data.scene.text || '<p>This scene has no content yet.</p>',
+            }}
+          />
 
           {/* Footer */}
           <div
