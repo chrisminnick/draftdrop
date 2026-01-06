@@ -139,7 +139,7 @@ sceneRoutes.patch('/:id', async (req: AuthedRequest, res) => {
   res.json(updated);
 });
 
-sceneRoutes.post('/:id/publish', async (req: AuthedRequest, res) => {
+sceneRoutes.post('/:id/publish', requireAuth, async (req: AuthedRequest, res) => {
   try {
     const scene = await Scene.findOne({
       _id: req.params.id,

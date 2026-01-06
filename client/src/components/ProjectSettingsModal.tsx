@@ -231,7 +231,7 @@ export function ProjectSettingsModal({
                       style={{
                         padding: '8px 12px',
                         background: theme.colors.primary,
-                        color: theme.colors.text,
+                        color: '#ffffff',
                         border: 'none',
                         borderRadius: 6,
                         fontSize: 12,
@@ -342,7 +342,7 @@ export function ProjectSettingsModal({
               style={{
                 padding: '8px 16px',
                 background: theme.colors.primary,
-                color: theme.colors.text,
+                color: '#ffffff',
                 border: 'none',
                 borderRadius: 6,
                 fontSize: 14,
@@ -368,7 +368,7 @@ export function ProjectSettingsModal({
               flex: 1,
               padding: '12px',
               background: theme.colors.primary,
-              color: theme.colors.text,
+              color: '#ffffff',
               border: 'none',
               borderRadius: 8,
               fontSize: 16,
@@ -383,7 +383,7 @@ export function ProjectSettingsModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: theme.colors.primary,
+              background: theme.colors.border,
               color: theme.colors.text,
               border: 'none',
               borderRadius: 8,
