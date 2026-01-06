@@ -33,7 +33,7 @@ export const createThemedStyles = (theme: Theme) => ({
   // Buttons
   buttonPrimary: {
     background: theme.colors.primary,
-    color: theme.colors.text,
+    color: '#ffffff',
     border: 'none',
     borderRadius: 8,
     padding: '12px 24px',

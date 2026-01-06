@@ -552,7 +552,7 @@ export function FallingWords({
                 color:
                   word.type === 'special'
                     ? theme.colors.textSecondary
-                    : theme.colors.text,
+                    : '#ffffff',
                 borderRadius: 12,
                 fontSize: 18,
                 fontWeight: 600,
