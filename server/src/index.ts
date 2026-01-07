@@ -39,30 +39,38 @@ if (process.env.NODE_ENV === 'production') {
   const clientPath = path.join(__dirname, '../../client/dist');
   const publicScenesPath = path.join(__dirname, '../../public/scenes');
   const fs = await import('fs/promises');
-  
+
   app.use(express.static(clientPath));
-  
+
   // Serve static HTML for published scenes
-  app.get('/public/:username/:projectSlug/:sceneSlug', async (req, res, next) => {
-    try {
-      const { username, projectSlug, sceneSlug } = req.params;
-      const htmlPath = path.join(publicScenesPath, username, projectSlug, `${sceneSlug}.html`);
-      
-      // Check if static HTML exists
+  app.get(
+    '/public/:username/:projectSlug/:sceneSlug',
+    async (req, res, next) => {
       try {
-        await fs.access(htmlPath);
-        // File exists, serve it
-        return res.sendFile(htmlPath);
-      } catch {
-        // File doesn't exist, fall through to React app
+        const { username, projectSlug, sceneSlug } = req.params;
+        const htmlPath = path.join(
+          publicScenesPath,
+          username,
+          projectSlug,
+          `${sceneSlug}.html`
+        );
+
+        // Check if static HTML exists
+        try {
+          await fs.access(htmlPath);
+          // File exists, serve it
+          return res.sendFile(htmlPath);
+        } catch {
+          // File doesn't exist, fall through to React app
+          next();
+        }
+      } catch (error) {
+        console.error('Error serving static scene:', error);
         next();
       }
-    } catch (error) {
-      console.error('Error serving static scene:', error);
-      next();
     }
-  });
-  
+  );
+
   // Catch-all route for SPA
   app.get('*', (_req, res) => {
     res.sendFile(path.join(clientPath, 'index.html'));

@@ -139,57 +139,72 @@ sceneRoutes.patch('/:id', async (req: AuthedRequest, res) => {
   res.json(updated);
 });
 
-sceneRoutes.post('/:id/publish', requireAuth, async (req: AuthedRequest, res) => {
-  try {
-    const scene = await Scene.findOne({
-      _id: req.params.id,
-      userId: req.userId,
-    });
-    if (!scene) return res.status(404).json({ error: 'Scene not found' });
+sceneRoutes.post(
+  '/:id/publish',
+  requireAuth,
+  async (req: AuthedRequest, res) => {
+    try {
+      const scene = await Scene.findOne({
+        _id: req.params.id,
+        userId: req.userId,
+      });
+      if (!scene) return res.status(404).json({ error: 'Scene not found' });
 
-    const project = await Project.findOne({
-      _id: scene.projectId,
-      userId: req.userId,
-    });
-    if (!project) return res.status(404).json({ error: 'Project not found' });
+      const project = await Project.findOne({
+        _id: scene.projectId,
+        userId: req.userId,
+      });
+      if (!project) return res.status(404).json({ error: 'Project not found' });
 
-    const user = await User.findById(req.userId);
-    if (!user) return res.status(404).json({ error: 'User not found' });
+      const user = await User.findById(req.userId);
+      if (!user) return res.status(404).json({ error: 'User not found' });
 
-    // Generate HTML
-    const sceneTitle = scene.title || 'Untitled Scene';
-    const pageTitle = `${sceneTitle} - ${project.title}`;
-    const sceneTextPreview = scene.text
-      ? scene.text.replace(/<[^>]*>/g, '').substring(0, 200)
-      : '';
-    const pageDescription =
-      sceneTextPreview + (sceneTextPreview.length >= 200 ? '...' : '');
-    const pageUrl = `https://draftdrop.app/public/${user.username}/${project.slug}/${scene.slug}`;
+      // Generate HTML
+      const sceneTitle = scene.title || 'Untitled Scene';
+      const pageTitle = `${sceneTitle} - ${project.title}`;
+      const sceneTextPreview = scene.text
+        ? scene.text.replace(/<[^>]*>/g, '').substring(0, 200)
+        : '';
+      const pageDescription =
+        sceneTextPreview + (sceneTextPreview.length >= 200 ? '...' : '');
+      const pageUrl = `https://draftdrop.app/public/${user.username}/${project.slug}/${scene.slug}`;
 
-    const html = `<!DOCTYPE html>
+      const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${pageTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>
-  <meta name="description" content="${pageDescription.replace(/"/g, '&quot;')}" />
+  <meta name="description" content="${pageDescription.replace(
+    /"/g,
+    '&quot;'
+  )}" />
   
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${pageUrl}" />
   <meta property="og:title" content="${pageTitle.replace(/"/g, '&quot;')}" />
-  <meta property="og:description" content="${pageDescription.replace(/"/g, '&quot;')}" />
+  <meta property="og:description" content="${pageDescription.replace(
+    /"/g,
+    '&quot;'
+  )}" />
   <meta property="og:image" content="https://draftdrop.app/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="article:author" content="${user.name.replace(/"/g, '&quot;')}" />
+  <meta property="article:author" content="${user.name.replace(
+    /"/g,
+    '&quot;'
+  )}" />
   <meta property="fb:app_id" content="1393000918963239" />
   
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="${pageUrl}" />
   <meta name="twitter:title" content="${pageTitle.replace(/"/g, '&quot;')}" />
-  <meta name="twitter:description" content="${pageDescription.replace(/"/g, '&quot;')}" />
+  <meta name="twitter:description" content="${pageDescription.replace(
+    /"/g,
+    '&quot;'
+  )}" />
   <meta name="twitter:image" content="https://draftdrop.app/og-image.png" />
   
   <style>
@@ -273,9 +288,21 @@ sceneRoutes.post('/:id/publish', requireAuth, async (req: AuthedRequest, res) =>
         scene.tags.locations?.length ||
         scene.tags.tones?.length)
         ? `<div class="tags">
-      ${scene.tags.characters?.map((c) => `<span class="tag">👤 ${c}</span>`).join('') || ''}
-      ${scene.tags.locations?.map((l) => `<span class="tag">📍 ${l}</span>`).join('') || ''}
-      ${scene.tags.tones?.map((t) => `<span class="tag">✨ ${t}</span>`).join('') || ''}
+      ${
+        scene.tags.characters
+          ?.map((c) => `<span class="tag">👤 ${c}</span>`)
+          .join('') || ''
+      }
+      ${
+        scene.tags.locations
+          ?.map((l) => `<span class="tag">📍 ${l}</span>`)
+          .join('') || ''
+      }
+      ${
+        scene.tags.tones
+          ?.map((t) => `<span class="tag">✨ ${t}</span>`)
+          .join('') || ''
+      }
     </div>`
         : ''
     }
@@ -289,27 +316,26 @@ sceneRoutes.post('/:id/publish', requireAuth, async (req: AuthedRequest, res) =>
 </body>
 </html>`;
 
-    // Save to disk
-    const fs = await import('fs/promises');
-    const publicDir = path.join(
-      __dirname,
-      '../../../public/scenes',
-      user.username,
-      project.slug
-    );
-    await fs.mkdir(publicDir, { recursive: true });
-    await fs.writeFile(path.join(publicDir, `${scene.slug}.html`), html);
+      // Save to disk
+      const fs = await import('fs/promises');
+      const publicDir = path.join(
+        __dirname,
+        '../../../public/scenes',
+        user.username,
+        project.slug
+      );
+      await fs.mkdir(publicDir, { recursive: true });
+      await fs.writeFile(path.join(publicDir, `${scene.slug}.html`), html);
 
-    res.json({ message: 'Scene published successfully', url: pageUrl });
-  } catch (error) {
-    console.error('Publish error:', error);
-    res
-      .status(500)
-      .json({
+      res.json({ message: 'Scene published successfully', url: pageUrl });
+    } catch (error) {
+      console.error('Publish error:', error);
+      res.status(500).json({
         error: error instanceof Error ? error.message : 'Failed to publish',
       });
+    }
   }
-});
+);
 
 sceneRoutes.delete('/:id', async (req: AuthedRequest, res) => {
   const scene = await Scene.findOne({ _id: req.params.id, userId: req.userId });

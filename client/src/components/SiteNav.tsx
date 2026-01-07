@@ -156,9 +156,7 @@ export function SiteNav({
                           ? theme.colors.primary
                           : 'transparent',
                       color:
-                        currentPage === 'write'
-                          ? '#ffffff'
-                          : theme.colors.text,
+                        currentPage === 'write' ? '#ffffff' : theme.colors.text,
                       border: 'none',
                       borderBottom: `1px solid ${theme.colors.border}`,
                       cursor: 'pointer',

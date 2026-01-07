@@ -36,12 +36,15 @@ export function SceneSettingsModal({
   const [linkCopied, setLinkCopied] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
-  const [lastPublishedContent, setLastPublishedContent] = useState<string | null>(null);
+  const [lastPublishedContent, setLastPublishedContent] = useState<
+    string | null
+  >(null);
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-  
+
   // Check if content has changed since last publish
-  const hasContentChanged = lastPublishedContent !== null && scene.text !== lastPublishedContent;
+  const hasContentChanged =
+    lastPublishedContent !== null && scene.text !== lastPublishedContent;
   const isPublished = lastPublishedContent !== null && !hasContentChanged;
 
   const handleSave = () => {
@@ -86,7 +89,7 @@ export function SceneSettingsModal({
   const handlePublish = async () => {
     setPublishing(true);
     setPublishError(null);
-    
+
     try {
       const token = localStorage.getItem('authToken');
       const response = await fetch(`${API_URL}/scenes/${scene.id}/publish`, {
@@ -411,9 +414,10 @@ export function SceneSettingsModal({
                     color: theme.colors.textSecondary,
                   }}
                 >
-                  Click Publish to generate a static page for sharing. This improves social media previews and SEO.
+                  Click Publish to generate a static page for sharing. This
+                  improves social media previews and SEO.
                 </p>
-                
+
                 <button
                   onClick={handlePublish}
                   disabled={publishing || isPublished}
@@ -421,23 +425,28 @@ export function SceneSettingsModal({
                     width: '100%',
                     padding: '12px',
                     marginBottom: 16,
-                    background: isPublished 
-                      ? theme.colors.success 
-                      : publishing 
-                        ? theme.colors.border 
-                        : theme.colors.primary,
+                    background: isPublished
+                      ? theme.colors.success
+                      : publishing
+                      ? theme.colors.border
+                      : theme.colors.primary,
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: 8,
                     fontSize: 16,
                     fontWeight: 600,
-                    cursor: (publishing || isPublished) ? 'not-allowed' : 'pointer',
-                    opacity: (publishing || isPublished) ? 0.7 : 1,
+                    cursor:
+                      publishing || isPublished ? 'not-allowed' : 'pointer',
+                    opacity: publishing || isPublished ? 0.7 : 1,
                   }}
                 >
-                  {publishing ? 'Publishing...' : isPublished ? '✓ Published!' : '🚀 Publish Scene'}
+                  {publishing
+                    ? 'Publishing...'
+                    : isPublished
+                    ? '✓ Published!'
+                    : '🚀 Publish Scene'}
                 </button>
-                
+
                 {publishError && (
                   <p
                     style={{
@@ -452,7 +461,7 @@ export function SceneSettingsModal({
                     {publishError}
                   </p>
                 )}
-                
+
                 <div
                   style={{
                     display: 'flex',

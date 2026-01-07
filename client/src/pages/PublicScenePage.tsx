@@ -264,7 +264,8 @@ export function PublicScenePage() {
               marginBottom: 48,
             }}
             dangerouslySetInnerHTML={{
-              __html: data.scene.text || '<p>This scene has no content yet.</p>',
+              __html:
+                data.scene.text || '<p>This scene has no content yet.</p>',
             }}
           />
 

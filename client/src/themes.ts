@@ -184,4 +184,4 @@ export const themes: Record<string, Theme> = {
   },
 };
 
-export const defaultTheme = 'dark';
+export const defaultTheme = 'light';
