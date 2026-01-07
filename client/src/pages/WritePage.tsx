@@ -40,7 +40,10 @@ export function WritePage() {
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [cards, setCards] = useState<any[]>([]);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
-  const [showInbox, setShowInbox] = useState(false);
+  const [showInbox, setShowInbox] = useState(() => {
+    // Open by default on desktop
+    return window.innerWidth > 768;
+  });
   const [editingScene, setEditingScene] = useState<Scene | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>(
     'saved'
