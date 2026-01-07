@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { HomePage } from './pages/HomePage';
 import { ProjectPickerPage } from './pages/ProjectPickerPage';
 import { NewProjectPage } from './pages/NewProjectPage';
 import { PlayPage } from './pages/PlayPage';
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <Routes>
       {/* Public routes */}
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -34,7 +36,7 @@ export default function App() {
 
       {/* Protected routes */}
       <Route
-        path="/"
+        path="/projects"
         element={
           <ProtectedRoute>
             <ProjectPickerPage />
