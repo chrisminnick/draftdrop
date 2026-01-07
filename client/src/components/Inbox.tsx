@@ -192,15 +192,24 @@ export function Inbox({
     }
   };
 
+  const isMobile = window.innerWidth <= 768;
+
   return (
     <div
       style={{
-        width: 400,
+        width: isMobile ? '100%' : 400,
+        maxWidth: isMobile ? '100%' : 400,
+        position: isMobile ? 'absolute' : 'relative',
+        top: isMobile ? 'auto' : 'auto',
+        left: isMobile ? 0 : 'auto',
+        right: isMobile ? 0 : 'auto',
+        bottom: isMobile ? 0 : 'auto',
+        zIndex: isMobile ? 100 : 'auto',
         background: theme.colors.background,
         borderLeft: `1px solid ${theme.colors.border}`,
         display: 'flex',
         flexDirection: 'column',
-        height: '100%',
+        height: isMobile ? 'auto' : '100%',
       }}
     >
       {/* Header */}

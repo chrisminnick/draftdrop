@@ -43,6 +43,21 @@ export function Footer() {
           }}
         >
           <Link
+            to="/help"
+            style={{
+              color: theme.colors.textSecondary,
+              textDecoration: 'none',
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.color = theme.colors.primary)
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.color = theme.colors.textSecondary)
+            }
+          >
+            Help
+          </Link>
+          <Link
             to="/privacy"
             style={{
               color: theme.colors.textSecondary,

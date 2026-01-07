@@ -10,6 +10,8 @@ import { UserMenu } from '../components/UserMenu';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTutorial } from '../contexts/TutorialContext';
 import { Step } from 'react-joyride';
+import { SiteNav } from '../components/SiteNav';
+import { Footer } from '../components/Footer';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -429,148 +431,12 @@ export function WritePage() {
       }}
     >
       {/* Header */}
-      <header
-        style={{
-          padding: '16px 24px',
-          borderBottom: `1px solid ${theme.colors.border}`,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 24,
-              fontWeight: 700,
-              color: theme.colors.text,
-            }}
-            className="project-title"
-          >
-            {project?.title || 'Write'}
-          </h1>
-        </div>
-        <div
-          style={{ display: 'flex', gap: 12, alignItems: 'center' }}
-          className="header-actions"
-        >
-          {/* Save status indicator - hidden on mobile, shown in editor toolbar */}
-          <div
-            className="save-status-header"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 16px',
-              fontSize: 14,
-              color: theme.colors.textSecondary,
-            }}
-          >
-            {saveStatus === 'saving' && (
-              <>
-                <span style={{ opacity: 0.7 }}>●</span>
-                <span>Saving...</span>
-              </>
-            )}
-            {saveStatus === 'unsaved' && (
-              <>
-                <span style={{ color: theme.colors.error }}>●</span>
-                <span>Unsaved</span>
-                <button
-                  onClick={saveNow}
-                  style={{
-                    padding: '4px 12px',
-                    background: theme.colors.primary,
-                    color: theme.colors.text,
-                    border: 'none',
-                    borderRadius: 6,
-                    cursor: 'pointer',
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                  title="Save now (Ctrl+S)"
-                >
-                  Save
-                </button>
-              </>
-            )}
-            {saveStatus === 'saved' && (
-              <>
-                <span style={{ color: theme.colors.success }}>●</span>
-                <span>Saved</span>
-              </>
-            )}
-          </div>
-          <button
-            data-tour="inbox-button"
-            onClick={() => setShowInbox(!showInbox)}
-            style={{
-              padding: '8px 20px',
-              background: showInbox
-                ? theme.colors.primary
-                : theme.colors.backgroundSecondary,
-              color: showInbox ? '#ffffff' : theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-              position: 'relative',
-            }}
-          >
-            📥 Inbox
-            {unusedCards.length > 0 && (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: -6,
-                  right: -6,
-                  background: theme.colors.error,
-                  color: theme.colors.text,
-                  borderRadius: 12,
-                  padding: '2px 6px',
-                  fontSize: 11,
-                  fontWeight: 700,
-                }}
-              >
-                {unusedCards.length}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => navigate(`/project/${projectId}/play`)}
-            style={{
-              padding: '8px 20px',
-              background: theme.colors.backgroundSecondary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            🎮 Play
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              padding: '8px 20px',
-              background: theme.colors.backgroundSecondary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            📁 Projects
-          </button>
-          <UserMenu />
-        </div>
-      </header>
+      <SiteNav
+        currentPage="write"
+        showTabs={true}
+        projectId={projectId}
+        userMenu={<UserMenu />}
+      />
 
       {/* Main Content */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
@@ -682,33 +548,73 @@ export function WritePage() {
             minHeight: 0,
           }}
         >
-          {/* Toggle Scene List Button */}
+          {/* Toggle Scene List and Inbox Buttons */}
           <div
             style={{
               padding: '8px 12px',
               borderBottom: `1px solid ${theme.colors.border}`,
               background: theme.colors.backgroundTertiary,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
             }}
           >
             <button
               onClick={() => setShowSceneList(!showSceneList)}
               style={{
                 padding: '6px 12px',
-                background: theme.colors.background,
-                color: theme.colors.text,
+                background: showSceneList
+                  ? theme.colors.primary
+                  : theme.colors.background,
+                color: showSceneList ? '#ffffff' : theme.colors.text,
                 border: `1px solid ${theme.colors.border}`,
                 borderRadius: 6,
                 cursor: 'pointer',
-                fontSize: 18,
+                fontSize: 14,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                width: 40,
-                height: 32,
+                gap: 6,
               }}
               title={showSceneList ? 'Hide scenes' : 'Show scenes'}
             >
-              {showSceneList ? '◧' : '☰'}
+              {showSceneList ? '◧' : '☰'} Scenes
+            </button>
+            <button
+              data-tour="inbox-button"
+              onClick={() => setShowInbox(!showInbox)}
+              style={{
+                padding: '6px 12px',
+                background: showInbox
+                  ? theme.colors.primary
+                  : theme.colors.backgroundSecondary,
+                color: showInbox ? '#ffffff' : theme.colors.text,
+                border: 'none',
+                borderRadius: 6,
+                cursor: 'pointer',
+                fontWeight: 600,
+                fontSize: 14,
+                position: 'relative',
+              }}
+            >
+              📥 Inbox
+              {unusedCards.length > 0 && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    right: -6,
+                    background: theme.colors.error,
+                    color: '#ffffff',
+                    borderRadius: 12,
+                    padding: '2px 6px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {unusedCards.length}
+                </span>
+              )}
             </button>
           </div>
 
@@ -762,6 +668,7 @@ export function WritePage() {
           projectTitle={project?.title}
         />
       )}
+      <Footer />
     </div>
   );
 }

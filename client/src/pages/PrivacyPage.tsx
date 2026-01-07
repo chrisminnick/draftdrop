@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { SiteNav } from '../components/SiteNav';
 import { Footer } from '../components/Footer';
 
 export function PrivacyPage() {
@@ -17,24 +18,9 @@ export function PrivacyPage() {
         flexDirection: 'column',
       }}
     >
+      <SiteNav />
       <div style={{ flex: 1, padding: '64px 32px' }}>
         <div style={{ maxWidth: 800, margin: '0 auto' }}>
-          <button
-            onClick={() => navigate(-1)}
-            style={{
-              marginBottom: 32,
-              padding: '8px 16px',
-              background: 'transparent',
-              color: theme.colors.textSecondary,
-              border: `1px solid ${theme.colors.border}`,
-              borderRadius: 6,
-              fontSize: 14,
-              cursor: 'pointer',
-            }}
-          >
-            ← Back
-          </button>
-
           <h1
             style={{
               fontSize: 48,

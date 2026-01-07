@@ -11,6 +11,8 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserMenu } from '../components/UserMenu';
+import { SiteNav } from '../components/SiteNav';
+import { Footer } from '../components/Footer';
 import { useTutorial } from '../contexts/TutorialContext';
 import { Step } from 'react-joyride';
 
@@ -176,67 +178,12 @@ export function PlayPage() {
       }}
     >
       {/* Header */}
-      <header
-        style={{
-          padding: '16px 24px',
-          borderBottom: `1px solid ${theme.colors.border}`,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          background: theme.colors.background,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 24,
-              fontWeight: 700,
-              color: theme.colors.text,
-            }}
-            className="project-title"
-          >
-            {project?.title || 'Play'}
-          </h1>
-        </div>
-        <div
-          style={{ display: 'flex', alignItems: 'center', gap: 16 }}
-          className="header-actions"
-        >
-          <button
-            data-tour="write-button"
-            onClick={() => navigate(`/project/${projectId}/write`)}
-            style={{
-              padding: '8px 20px',
-              background: theme.colors.backgroundSecondary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            ✍️ Write
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              padding: '8px 20px',
-              background: theme.colors.backgroundSecondary,
-              color: theme.colors.text,
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            📁 Projects
-          </button>
-          <UserMenu />
-        </div>
-      </header>
+      <SiteNav
+        currentPage="play"
+        showTabs={true}
+        projectId={projectId}
+        userMenu={<UserMenu />}
+      />
 
       {/* Game */}
       <main style={{ flex: 1, overflow: 'hidden' }}>
@@ -248,6 +195,7 @@ export function PlayPage() {
           customWordPacks={wordPacks}
         />
       </main>
+      <Footer />
     </div>
   );
 }
