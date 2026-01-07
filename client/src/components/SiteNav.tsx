@@ -171,7 +171,7 @@ export function SiteNav({
                   </button>
                   <button
                     onClick={() => {
-                      navigate('/');
+                      navigate('/projects');
                       setMobileMenuOpen(false);
                     }}
                     style={{
@@ -293,7 +293,7 @@ export function SiteNav({
 
               {/* Project Tab */}
               <button
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/projects')}
                 style={{
                   padding: '8px 20px',
                   background:
