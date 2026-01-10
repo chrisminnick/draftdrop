@@ -362,7 +362,7 @@ export function ProjectPickerPage() {
         <ProjectSettingsModal
           project={editingProject}
           onSave={async (
-            updates: Partial<Pick<Project, 'title' | 'genre'>>
+            updates: Partial<Pick<Project, 'title' | 'genre' | 'selectedWordPacks'>>
           ) => {
             await updateProjectMetadata(editingProject.id, updates);
             await loadProjects();
