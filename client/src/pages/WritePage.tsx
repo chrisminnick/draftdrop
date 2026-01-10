@@ -375,7 +375,7 @@ export function WritePage() {
 
   const updateSceneMetadata = async (
     sceneId: string,
-    updates: Partial<Pick<Scene, 'title' | 'tags'>>
+    updates: Partial<Pick<Scene, 'title' | 'tags' | 'isPublic'>>
   ) => {
     if (!token) return;
 
@@ -661,9 +661,16 @@ export function WritePage() {
       {editingScene && (
         <SceneSettingsModal
           scene={editingScene}
-          onSave={(
+          onSave={async (
             updates: Partial<Pick<Scene, 'title' | 'tags' | 'isPublic'>>
-          ) => updateSceneMetadata(editingScene.id, updates)}
+          ) => {
+            await updateSceneMetadata(editingScene.id, updates);
+            // Update editingScene with new data after reload
+            const updatedScene = scenes.find(s => s.id === editingScene.id);
+            if (updatedScene) {
+              setEditingScene(updatedScene);
+            }
+          }}
           onDelete={() => handleDeleteScene(editingScene.id)}
           onClose={() => setEditingScene(null)}
           username={user?.username}

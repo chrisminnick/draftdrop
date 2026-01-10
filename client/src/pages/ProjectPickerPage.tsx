@@ -259,7 +259,9 @@ export function ProjectPickerPage() {
               >
                 Your Projects
               </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+              >
                 {projects.map((project) => (
                   <div
                     key={project.id}
@@ -287,7 +289,11 @@ export function ProjectPickerPage() {
                       }}
                     >
                       <div
-                        style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}
+                        style={{
+                          fontSize: 20,
+                          fontWeight: 600,
+                          marginBottom: 8,
+                        }}
                       >
                         {project.title || 'Untitled Project'}
                       </div>
@@ -362,7 +368,9 @@ export function ProjectPickerPage() {
         <ProjectSettingsModal
           project={editingProject}
           onSave={async (
-            updates: Partial<Pick<Project, 'title' | 'genre' | 'selectedWordPacks'>>
+            updates: Partial<
+              Pick<Project, 'title' | 'genre' | 'selectedWordPacks'>
+            >
           ) => {
             await updateProjectMetadata(editingProject.id, updates);
             await loadProjects();
