@@ -656,7 +656,7 @@ export function FallingWords({
         <div
           style={{
             position: 'absolute',
-            bottom: 24,
+            bottom: 100,
             left: '50%',
             transform: 'translateX(-50%)',
             padding: '16px 24px',

@@ -120,7 +120,7 @@ export function PlayPage() {
         startTutorial(tutorialSteps, 'play');
       }, 500);
     }
-  }, [loading, user, project]);
+  }, [loading, user, project, startTutorial, tutorialSteps]);
 
   const handleAddText = async (text: string) => {
     if (!projectId || !token) return;
