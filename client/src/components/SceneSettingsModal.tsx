@@ -536,6 +536,37 @@ export function SceneSettingsModal({
                   </a>
                 </div>
               </>
+            ) : !username ? (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 14,
+                  color: theme.colors.textSecondary,
+                }}
+              >
+                You need to set a username in your{' '}
+                <a
+                  href="/profile"
+                  style={{
+                    color: theme.colors.primary,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  profile settings
+                </a>{' '}
+                before you can share scenes.
+              </p>
+            ) : !projectTitle ? (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 14,
+                  color: theme.colors.textSecondary,
+                }}
+              >
+                Please add a project title in project settings before sharing
+                scenes.
+              </p>
             ) : (
               <p
                 style={{
@@ -544,8 +575,7 @@ export function SceneSettingsModal({
                   color: theme.colors.textSecondary,
                 }}
               >
-                Save your changes first to enable sharing. Make sure you have a
-                scene title and project title set.
+                Save your changes first to enable sharing.
               </p>
             )}
           </div>

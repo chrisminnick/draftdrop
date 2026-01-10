@@ -12,31 +12,26 @@ authRoutes.post('/register', async (req, res) => {
     email: z.string().email(),
     password: z.string().min(8),
     name: z.string().optional(),
+    username: z
+      .string()
+      .min(3)
+      .regex(/^[a-zA-Z0-9_-]+$/),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success)
     return res.status(400).json({ error: parsed.error.message });
 
-  const { email, password, name } = parsed.data;
+  const { email, password, name, username } = parsed.data;
   const existing = await User.findOne({ email });
   if (existing)
     return res.status(409).json({ error: 'Email already registered' });
 
+  // Check if username is already taken
+  const existingUsername = await User.findOne({ username });
+  if (existingUsername)
+    return res.status(409).json({ error: 'Username already taken' });
+
   const passwordHash = await bcrypt.hash(password, 12);
-
-  // Generate username from email (everything before @)
-  const baseUsername = email
-    .split('@')[0]
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  let username = baseUsername;
-  let suffix = 1;
-
-  // Ensure username is unique
-  while (await User.findOne({ username })) {
-    username = `${baseUsername}${suffix}`;
-    suffix++;
-  }
 
   const user = await User.create({
     email,

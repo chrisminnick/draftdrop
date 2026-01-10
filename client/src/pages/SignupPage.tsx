@@ -9,6 +9,7 @@ export function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,6 +20,23 @@ export function SignupPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!username) {
+      setError('Username is required');
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+      setError(
+        'Username can only contain letters, numbers, hyphens, and underscores'
+      );
+      return;
+    }
+
+    if (username.length < 3) {
+      setError('Username must be at least 3 characters');
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError('Passwords do not match');
@@ -33,7 +51,7 @@ export function SignupPage() {
     setLoading(true);
 
     try {
-      await signup(email, password, name);
+      await signup(email, password, name, username);
       navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Signup failed');
@@ -145,6 +163,49 @@ export function SignupPage() {
                   color: theme.colors.text,
                 }}
               />
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  color: theme.colors.text,
+                }}
+              >
+                Username
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                placeholder="your-username"
+                pattern="[a-zA-Z0-9_-]+"
+                minLength={3}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: '6px',
+                  fontSize: '14px',
+                  boxSizing: 'border-box',
+                  background: theme.colors.background,
+                  color: theme.colors.text,
+                }}
+              />
+              <small
+                style={{
+                  fontSize: '12px',
+                  color: theme.colors.textSecondary,
+                  marginTop: '4px',
+                  display: 'block',
+                }}
+              >
+                Letters, numbers, hyphens, and underscores only
+              </small>
             </div>
 
             <div style={{ marginBottom: '20px' }}>

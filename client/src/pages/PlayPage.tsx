@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { FallingWords } from '../games/FallingWords';
@@ -43,51 +43,54 @@ export function PlayPage() {
   // Combine character names and locations for special words
   const specialWords = [...characterNames, ...locationNames];
 
-  const tutorialSteps: Step[] = [
-    {
-      target: 'body',
-      content: (
-        <div>
-          <h2 style={{ marginTop: 0 }}>The Falling Words Game 🎮</h2>
-          <p>
-            This is where the magic happens! The Falling Words game helps you
-            overcome writer's block by turning writing into a fun, pressure-free
-            activity.
-          </p>
-        </div>
-      ),
-      placement: 'center',
-    },
-    {
-      target: 'main',
-      content: (
-        <div>
-          <h3 style={{ marginTop: 0 }}>How to Play</h3>
-          <p>
-            Words will fall from the top of the screen. Type them before they
-            reach the bottom! As you type, you'll create sentences that might
-            spark story ideas.
-          </p>
-          <p>
-            Don't worry about making perfect sense - just let the words flow!
-            Any text you create will be saved to your Inbox.
-          </p>
-        </div>
-      ),
-    },
-    {
-      target: 'button[data-tour="write-button"]',
-      content: (
-        <div>
-          <h3 style={{ marginTop: 0 }}>Ready to Write?</h3>
-          <p>
-            When you're done playing, click "Write" to organize your ideas into
-            scenes. Let's check that out next!
-          </p>
-        </div>
-      ),
-    },
-  ];
+  const tutorialSteps: Step[] = useMemo(
+    () => [
+      {
+        target: 'body',
+        content: (
+          <div>
+            <h2 style={{ marginTop: 0 }}>The Falling Words Game 🎮</h2>
+            <p>
+              This is where the magic happens! The Falling Words game helps you
+              overcome writer's block by turning writing into a fun,
+              pressure-free activity.
+            </p>
+          </div>
+        ),
+        placement: 'center',
+      },
+      {
+        target: 'main',
+        content: (
+          <div>
+            <h3 style={{ marginTop: 0 }}>How to Play</h3>
+            <p>
+              Words will fall from the top of the screen. Type them before they
+              reach the bottom! As you type, you'll create sentences that might
+              spark story ideas.
+            </p>
+            <p>
+              Don't worry about making perfect sense - just let the words flow!
+              Any text you create will be saved to your Inbox.
+            </p>
+          </div>
+        ),
+      },
+      {
+        target: 'button[data-tour="write-button"]',
+        content: (
+          <div>
+            <h3 style={{ marginTop: 0 }}>Ready to Write?</h3>
+            <p>
+              When you're done playing, click "Write" to organize your ideas
+              into scenes. Let's check that out next!
+            </p>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
   useEffect(() => {
     if (projectId) {
