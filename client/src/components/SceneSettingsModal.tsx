@@ -121,10 +121,18 @@ export function SceneSettingsModal({
     (scene.title || 'untitled')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+      .replace(/^-+|-+$/g, '') ||
+    'untitled';
 
   // Generate projectSlug from title if not provided (for projects created before slug feature)
-  const effectiveProjectSlug = projectSlug || '';
+  const effectiveProjectSlug =
+    projectSlug ||
+    (projectTitle
+      ? projectTitle
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'untitled'
+      : '');
 
   const publicUrl =
     isPublic && username && effectiveProjectSlug

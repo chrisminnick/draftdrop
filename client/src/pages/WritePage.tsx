@@ -224,7 +224,7 @@ export function WritePage() {
         startTutorial(tutorialSteps, 'write', true); // Mark as final tutorial
       }, 500);
     }
-  }, [loading, user, scenes]);
+  }, [loading, user, scenes.length, startTutorial, tutorialSteps]);
 
   useEffect(() => {
     if (scenes.length > 0 && !activeSceneId) {

@@ -30,17 +30,19 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
   const [steps, setSteps] = useState<Step[]>([]);
   const [currentPage, setCurrentPage] = useState('');
   const [isFinalTutorial, setIsFinalTutorial] = useState(false);
+  const [shownPages, setShownPages] = useState<Set<string>>(new Set());
 
   const startTutorial = (
     tutorialSteps: Step[],
     page: string,
     isFinal = false
   ) => {
-    // Only start if user hasn't completed tutorial
-    if (user && !user.hasCompletedTutorial) {
+    // Only start if user hasn't completed tutorial and hasn't seen this page's tutorial yet
+    if (user && !user.hasCompletedTutorial && !shownPages.has(page)) {
       setSteps(tutorialSteps);
       setCurrentPage(page);
       setIsFinalTutorial(isFinal);
+      setShownPages((prev) => new Set(prev).add(page));
       setRun(true);
     }
   };
