@@ -1,5 +1,55 @@
 # DraftDrop Deployment Guide
 
+## Starting fresh on Render
+
+The root `render.yaml` defines a free Render web service that builds and serves
+both the client and the Express API. MongoDB must be hosted separately; Render
+Postgres is not compatible with this app.
+
+1. Create a free MongoDB Atlas cluster and database user. Configure its network
+   access for Render; see
+   [Atlas connection security](https://www.mongodb.com/docs/atlas/security/add-ip-address-to-list/).
+   Render's free service does not provide a fixed outbound IP, so allowing
+   `0.0.0.0/0` may be necessary; use strong, limited-access credentials and
+   understand that this permits connections from any IP.
+2. Push the deployment configuration to GitHub. In Render, create a **Blueprint**
+   from this repository and select the intended branch. When prompted, supply:
+   - `MONGO_URL`: the Atlas connection string with `draftdrop` as its database
+     name in the URL path, before any `?` query parameters. The database is
+     created when the app first writes to it.
+   - `CLIENT_ORIGIN`: initially the Render service's `https://...onrender.com`
+     URL for testing; later change it to `https://draftdrop.app`.
+   - `VITE_API_URL`: initially the same Render URL; later change it to
+     `https://draftdrop.app`. This is embedded in the client at build time.
+
+   Render generates a new `JWT_SECRET`, so old sessions will not carry over.
+   If the Render URL is not known during Blueprint creation, use
+   `https://draftdrop.app` for both URL variables initially, then update both
+   in the dashboard and redeploy after the service's Render URL is assigned.
+   Do not test the temporary URL until this redeploy finishes: otherwise the
+   client can send requests to the old site. Configure `SENDGRID_API_KEY` and
+   `SENDGRID_FROM_EMAIL` if password reset emails are needed.
+   Enter secrets only in the provider dashboards, not in Git or chat.
+3. On the Render URL, check `/health`, create a new account, and test projects,
+   scenes, publishing, and password reset if email is configured. The new
+   database does not contain accounts or server-side data from Railway.
+4. Add `draftdrop.app` as a custom domain in Render, follow the displayed DNS
+   instructions, and verify the domain and TLS certificate. Set `CLIENT_ORIGIN`
+   and `VITE_API_URL` to `https://draftdrop.app` and redeploy. Verify sign-in
+   and data again at the custom domain. IndexedDB data is tied to the exact
+   browser origin; data created on the temporary Render URL won't automatically
+   move to `draftdrop.app`.
+
+Render's free service sleeps after inactivity and can take about a minute to
+wake. Its filesystem is ephemeral: generated published-scene HTML and social
+sharing previews can disappear on restart, redeploy, or sleep. Scene records in
+MongoDB are unaffected, and the React public page is the fallback. See
+[Render's free-tier limits](https://render.com/docs/free), including bandwidth,
+build and instance-hour limits and potential charges if a payment method is
+present. Configure Atlas backups separately.
+
+## Older AWS deployment notes
+
 ## Prerequisites
 
 Before deploying to AWS, you need:
