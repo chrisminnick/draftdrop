@@ -30,6 +30,12 @@ export function AdminPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [passwordUser, setPasswordUser] = useState<User | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordMessage, setPasswordMessage] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -117,6 +123,57 @@ export function AdminPage() {
       }
     } catch (err) {
       alert('Failed to delete user');
+    }
+  };
+
+  const selectPasswordUser = (selected: User | null) => {
+    setPasswordUser(selected);
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError('');
+    setPasswordMessage('');
+  };
+
+  const handlePasswordChange = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!passwordUser || savingPassword) return;
+    setPasswordError('');
+
+    if (newPassword.length < 8) {
+      setPasswordError('Password must be at least 8 characters');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Passwords do not match');
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      const response = await fetch(
+        `${API_URL}/admin/users/${passwordUser.id}/password`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ newPassword }),
+        }
+      );
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || 'Failed to update password');
+      }
+      const email = passwordUser.email;
+      selectPasswordUser(null);
+      setPasswordMessage(`Password updated for ${email}`);
+    } catch (err) {
+      setPasswordError(
+        err instanceof Error ? err.message : 'Failed to update password'
+      );
+    } finally {
+      setSavingPassword(false);
     }
   };
 
@@ -243,6 +300,15 @@ export function AdminPage() {
             }}
           >
             {error}
+          </div>
+        )}
+
+        {passwordMessage && (
+          <div
+            role="status"
+            style={{ marginBottom: '24px', color: theme.colors.success }}
+          >
+            {passwordMessage}
           </div>
         )}
 
@@ -565,6 +631,23 @@ export function AdminPage() {
                     </td>
                     <td style={{ padding: '12px', textAlign: 'right' }}>
                       <button
+                        type="button"
+                        onClick={() => selectPasswordUser(u)}
+                        disabled={savingPassword}
+                        style={{
+                          padding: '6px 12px',
+                          marginRight: '8px',
+                          background: theme.colors.primary,
+                          color: theme.colors.primaryText,
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontSize: '12px',
+                          cursor: savingPassword ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        Change password
+                      </button>
+                      <button
                         onClick={() => handleDeleteUser(u.id, u.email)}
                         disabled={u.id === user?.id}
                         style={{
@@ -586,6 +669,84 @@ export function AdminPage() {
               </tbody>
             </table>
           </div>
+          {passwordUser && (
+            <form
+              key={passwordUser.id}
+              onSubmit={handlePasswordChange}
+              style={{
+                marginTop: '24px',
+                maxWidth: '400px',
+                padding: '16px',
+                background: theme.colors.backgroundSecondary,
+                borderRadius: '6px',
+              }}
+            >
+              <h3 style={{ color: theme.colors.text }}>
+                Change password for {passwordUser.email}
+              </h3>
+              {passwordError && (
+                <p role="alert" style={{ color: theme.colors.error }}>
+                  {passwordError}
+                </p>
+              )}
+              <label
+                htmlFor="admin-new-password"
+                style={{ display: 'block', color: theme.colors.text }}
+              >
+                New password
+              </label>
+              <input
+                id="admin-new-password"
+                type="password"
+                autoComplete="new-password"
+                autoFocus
+                required
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                disabled={savingPassword}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  marginBottom: '12px',
+                  padding: '8px',
+                }}
+              />
+              <label
+                htmlFor="admin-confirm-password"
+                style={{ display: 'block', color: theme.colors.text }}
+              >
+                Confirm password
+              </label>
+              <input
+                id="admin-confirm-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                disabled={savingPassword}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  marginBottom: '12px',
+                  padding: '8px',
+                }}
+              />
+              <p style={{ color: theme.colors.textSecondary, fontSize: '14px' }}>
+                Use at least 8 characters and no more than 72 UTF-8 bytes.
+              </p>
+              <button type="submit" disabled={savingPassword}>
+                {savingPassword ? 'Saving...' : 'Save password'}
+              </button>{' '}
+              <button
+                type="button"
+                onClick={() => selectPasswordUser(null)}
+                disabled={savingPassword}
+              >
+                Cancel
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>

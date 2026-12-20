@@ -249,6 +249,10 @@ db.users.updateOne(
 );
 ```
 
+In the admin dashboard, use **Change password** beside any user (including
+your own account) to set a new password. This invalidates outstanding password
+reset links, but does not sign out existing sessions.
+
 ### Automatic Deployments
 
 Every time you push to `main` branch on GitHub, Railway automatically:

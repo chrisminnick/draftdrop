@@ -1,4 +1,6 @@
 import express from 'express';
+import bcrypt from 'bcrypt';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { User } from '../models/User.js';
 import { Project } from '../models/Project.js';
@@ -86,6 +88,39 @@ adminRoutes.put('/users/:userId/role', async (req: AuthedRequest, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: 'Failed to update user role' });
+  }
+});
+
+adminRoutes.put('/users/:userId/password', async (req: AuthedRequest, res) => {
+  const parsed = z
+    .object({ newPassword: z.string().min(8) })
+    .safeParse(req.body);
+
+  if (!parsed.success) {
+    return res
+      .status(400)
+      .json({ error: 'Password must be at least 8 characters' });
+  }
+  if (Buffer.byteLength(parsed.data.newPassword, 'utf8') > 72) {
+    return res
+      .status(400)
+      .json({ error: 'Password must be at most 72 UTF-8 bytes' });
+  }
+  if (!mongoose.isValidObjectId(req.params.userId)) {
+    return res.status(400).json({ error: 'Invalid user ID' });
+  }
+
+  try {
+    const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+    const user = await User.findByIdAndUpdate(req.params.userId, {
+      $set: { passwordHash, resetToken: null, resetTokenExpiry: null },
+    });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    return res.json({ message: 'Password updated successfully' });
+  } catch (error) {
+    console.error('Failed to update user password:', error);
+    return res.status(500).json({ error: 'Failed to update password' });
   }
 });
 
